@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портал сотрудников А-Бутик — Полный функционал (Этапы 1–5)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #F3F5F9;
+      --surface: #FFFFFF;
+      --ink: #14171C;
+      --muted: #5A6475;
+      --subtle: #8993A4;
+      --line: #E3E7EF;
+      --brand: #0B63F2;
+      --brand-d: #0849B8;
+      --brand-soft: #EAF2FF;
+      --good: #0E9A55;
+      --good-soft: #E1F5EA;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --bad: #D6403A;
+      --bad-soft: #FCE9E8;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235A6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px 16px;
+      background-color: #FFFFFF;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 272px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+    .sb-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sb-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .sb-nav { flex: 1; overflow-y: auto; padding: 10px 10px 16px; }
+    .sb-grp {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--subtle);
+      padding: 12px 10px 5px;
+    }
+    .sb-grp:first-child { padding-top: 2px; }
+    .st-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .st-tag.live { background: var(--good-soft); color: var(--good); }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 0;
+      background: transparent;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: left;
+      transition: background .15s, color .15s;
+    }
+    .nav-btn:hover { background: var(--bg); color: var(--ink); }
+    .nav-btn.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-badge {
+      background: var(--bad-soft);
+      color: var(--bad);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .sb-foot {
+      border-top: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #FFFFFF;
+    }
+    .role-box { background: var(--bg); border-radius: 12px; padding: 8px 10px; }
+    .role-label { font-size: 10.5px; font-weight: 600; color: var(--subtle); margin-bottom: 4px; display: block; }
+    .role-select {
+      width: 100%;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .main-wrap { flex: 1; min-width: 0; padding: 26px 30px; max-width: 1280px; }
+
+    .card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+    .hero {
+      background: linear-gradient(135deg, #2D8CFF 0%, #0B63F2 55%, #0849B8 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 26px 30px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 9px 17px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .15s, border-color .15s, color .15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--brand-d); }
+    .btn-white { background: #FFFFFF; color: var(--brand); }
+    .btn-white:hover { background: var(--brand-soft); }
+    .btn-glass { background: rgba(255,255,255,.14); color: #FFFFFF; border-color: rgba(255,255,255,.38); }
+    .btn-glass:hover { background: rgba(255,255,255,.24); }
+    .btn-ghost { background: #FFFFFF; color: var(--muted); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: left;
+      width: 100%;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .kpi-card:hover { border-color: rgba(11,99,242,.45); box-shadow: 0 6px 18px rgba(16,24,40,.06); }
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 12px; letter-spacing: -.02em; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-blue { background: var(--brand-soft); color: var(--brand); }
+    .pill-good { background: var(--good-soft); color: var(--good); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-bad { background: var(--bad-soft); color: var(--bad); }
+    .pill-gray { background: var(--bg); color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+
+    .field-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .input {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      padding: 0 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .textarea:focus { border-color: var(--brand); }
+    .textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      padding: 10px 13px;
+      font-size: 14px;
+      outline: none;
+      resize: vertical;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #F8FAFC;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Шахматка */
+    .chess-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .chess-floor { width: 52px; font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .chess-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: 1; }
+    .apt {
+      border-radius: 12px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .apt:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16,24,40,.08); }
+    .apt.free { background: #E1F5EA; border-color: #A7E3C1; color: #0B6B3B; }
+    .apt.booked { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+    .apt.sold { background: #F3F5F9; border-color: #E3E7EF; color: #8993A4; }
+
+    /* Канбан */
+    .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .kb-col { background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+    .kb-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    /* Прогресс-бар */
+    .bar-bg { height: 8px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--brand); }
+
+    /* Модалки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 23, 28, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF !important;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(16, 24, 40, 0.24);
+    }
+    .modal-box.wide { max-width: 740px; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      background: #14171C;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    }
+
+    .login-grid { min-height: 100vh; display: grid; grid-template-columns: 7fr 5fr; background: var(--bg); }
+    .login-hero {
+      background: linear-gradient(145deg, #2D8CFF 0%, #0B63F2 55%, #0849B8 100%);
+      color: #FFFFFF;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .login-side { display: flex; align-items: center; justify-content: center; padding: 32px; }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 32px;
+      box-shadow: 0 12px 36px rgba(16,24,40,.08);
+    }
+
+    @media (max-width: 1120px) {
+      .grid-4, .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-12 { grid-template-columns: 1fr; }
+      .col-8, .col-7, .col-5, .col-4 { grid-column: span 1; }
+      .login-grid { grid-template-columns: 1fr; }
+      .login-hero { display: none; }
+    }
+    @media (max-width: 760px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .main-wrap { padding: 16px; }
+      .grid-2, .grid-3, .grid-4, .kanban { grid-template-columns: 1fr; }
+      .chess-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAA6BUlEQVR42u2dd5yV1Z3/3+c8z63T+wyKiAWlg6KogGKSjbtJdFNk4mYtKb9oikYFLLFkmNUYCzUmrppsEqNpsHFXTd0UVFAREREZRDE2UIahTL/1ec75/XHunRlggHvhDkx5zsubCQjXe8/zbZ9v+XwF3jnwqdMSnpYAzJvpIoTe588s1zbrN1djJY/BZQRSHIvSx6LVMSAqQJeALkbLEEKHQAsgH4Qwb6A10AFCAxE0UaAFyW40TUi5DaW3IqwtCPd9kr4POG3Uds4Xzj6fRWvBvKct84uZinqhvIe4/yO8K+hFgJYhaXhaUH/+vgJ2/9YyrMjJOM54tBoH4hTQx6N1NYgifAGwrG651hq0AqW6/z90/+x6ErL7pxAgZer/S/OUNKBcSMZAiBZgO1q8g2QTsAEtGpBs5poxu/ZV4uU2Y2dqZqF6VWBPAYa6la+TMFMydoemttbd49898MYJuJyJdqaj9RQQo7B9JfhD5t+7TuqVNAKKVmihjcQKEFqAMIoluq58f/eu0/8YQdX08l4SaYHlA8s2L62NYiSTzUjxOsiXgBewxUt845S39/gvLF1q0VAh9uvNPAUYapYevUeYcP/GMuBskP+EVuei1GhC+QGEBCcJThxcRyOEmxJZYQQT0R3S9Pln1wg0Gt0lxFpbWLYwHshnPEy8Mw6yAcEzaPEXQs6LfHXc7q73mbXUYtYshrJnGHoKsHSpBbOgVnRb+h++NhzX93Gk/iRKT8cXrMCyjbAn46BU2loKtJYIIfqpUmsQyiiHFkhp4QuAHTAeKhlvQoiVCPG/EPgLV49s7L4XbbFsGSzbywN6CjBIrP28p609Yvr7N5Yh5CdQ1II6j0BeAVpBIgZuUiGEAi2PqGXvgy9uwqrUd7F8sit0i3e2IOTTaL0U2/kT35jQnPo7gqXIoeIVBrcCpGP7noL/w43nocWlKH0RgXAlWkM8AspNW77+a+Fz4iEw4Z5lW/hDRrfjkUaEfALBY1x96so9wPMgxwpi0Ar+2HmiK8x5YH0JKlCLVl9G2mfi8xuhd5Ju6hbkwLXyOVAG22cRCEMiDkq9AOqnBCJLuWpKa1d41DBPU1+vPAUYSIL//XUjIfBVBJcTCB+Dk4R4p0ZIF62tQWvpDwlUC3MngbDA9kE8+j6InyLlf/HNk7cMVkUQg+QBmoxOWvDv3zgKxHUgLiUQLjDWPuEiEN0Jd+/s5zIVGo3tN14h3tkC4jFQ93PNmDe7FGGQYIQBrgBaUNcD3M5fN4pA4DrgCgJ5YaLtoF0HjWftD8kr4CItm2ABxDsjwCMkk/OZPeHtLoxQf75rgLanAEf2LF1qdRWtFm6swW/NRamvEcwLE20DrR3Q1pCL7ftKEYS0CRVCItKG1g/iJhdy3YTt+zwLTwGORJw/VlBb63LNHwKcPPJqhLiRQLjSCL5yAE/w+0ATABdh2YQKTOYIfRevPfsgD1+VHKhh0cASEuNyTbjz/Y2fRFp34Q9NINYBruMgPME/Ih4BXGyfTSAP4pFXUM4tXDvuT134oGeR0VOAHFl95kG9UNz38ggC4bvx+S9BKUhEjcX3YvyjExr5wzYArvNzEtFbmDP5A9NBO4+BkC3q/0LT0+ov2XAl0v4e/lAp0dbU5XpZnaOsCAoBhIslieh2VPJmvjXuZwPFG4h+fLHdqc3vrxuJCC4hELqQWCe4SRchLU/6+tXzcrB9Nv4QJGO/JZa8nrnjtxglQKVmHfrd6Z/Wc9ZSCyE0tcJlScNlWKGX8AcvpLPVNZ2YnvD3P1MqbJykJtLm4gt+jqB/DUsaao0HENqERZ4HyDzkuWdlAeHyxfiDXyYe8az+QDpKufj8Fr4gJKIP8s6G2Syqje4RznoK0MtnqVtuiloLXz0Nf/ARAqFxdLS4DOYGtUEbEikNUpFfbBGLvEys9YvccOaG/qYE/UOotBbMQ1AvFIs3XIHtfwApw8QjDkLYnjQNcGwQzLNRThvJxFVcN/7X1GnJvB7DPEMaA9RpiRBmKmtJw3xC+T/DTYaJR1xP+AcJNoh1urhuIcH8X7F4w53UC1Mw6we44Oh6gHSarG5VIWXFjxLKv4iOZhe0F/IMxpBISEVesUW0/be8t+UKFlzQebTbKI6eBtYtt6kVLve9PILy4mcIhi+iY7ep5nrCPwg9gRSARUezQzD/cxw/4u/cvepYamtd6pYfNU8vjprwd4PdJ7B8xxLr8OL9oYQLQgU2TuIdEi0XMntqw9ECx0deAeq0Tb1wWPTKTHzhJxCikETUS3EORSUIhG2U2kmi89PMnvzc0VCCIxsCPbTGR71wWLjuQvzhP6F1IYmYJ/xDFRzHIy7ocvzhPzP/5Y9Sf75zpMOhI+cBrlzj4+EpSRauu5BA+HFcx8Z1FGLo9fIITM+q8jjaQCuF7ZcIK0ki8jlmT3qqK0oYNAqQ/kLG8j+OciyUo4dsI5vSoDTCJ02XvRcOKSxbIG2XROSzR1IJ+l4A65Z3C39gaAu/SAl/QdBidGUI7WhvesGEQxLlaJRj4Q89zsI1H6FeHJFwSPa98J/vsGDtefjD/43rWLhD1/ILAbiaX/3LcDZcejL/NLIAHVdY0tMCEBLX0WjXIlD4BPPXnnMkMEHfCeJSbfp6Fr0yiUDeU2jXn+LUHLL9+wIBGnZGXaSAxefVEPBLUyPyNMB4Aiep0TqfYN6T3Ld2DPXnO4bOciApQJ2WXUUuX+j3CFGAk3SHsvADaDRYgltWNrI75jKmNMA3TytHxVzPC3Q7Akky7iKtMoKh37FwTY0plvVN20Tu3zQ9vnjP6wUEQk9i+YcRj7oIMeRTnUqD7ZN8uCvO3S/vAODWMyqoKQ3gJhWeDnR5AotYp4svOBIr9CQLng+lwLLo5wqgheHirFcE3V8SzJ9ArMNBenn+9HGVRoYs7n95F5t2xykNWtxxThU6qbwOkD0kU1pE2x3CBVOwCn5OvVDdm2/6qwLUkYr7X51PXvGn6GxNeu0Ne4dBpi0mFnO48TnDTn7F6GLOGJGPG3exPCXo6QlsOlqT5JVczMJ1dxpQrO3+qQDd6c7LCBfNoaPFQeDznmLvXsAK2jz1Rit/fLcdWwoWzKhO5Um9wsBemQMfkRaHcNGtLF4/K9fp0dyYm1lLLZbVuix4bSIB/yqU8uEmvZbmAxxLgEoqxlSGWPNvJxG0BV/481Z+9eourJCN65WJe7hNpbH9GmSEePwM5k7YRJ2WuVgAePgeIA1M7tuWhy1/jbSCuAnhCf9BvIAG6bdo+DDCg6+ZrUV3nV1JfthGu15adE8zLQVOUmPb+djy19S9E2TsMpELUJwDUDHT5oFPufzLFT8mv+ijRNsdr7ktG6wnWN0Y4fIxJQwv8OEi+Ptbbdh+y+sV2hMPSJyEQ37xMERLBf/vo0/BTJtnHjksL3B4GpSe6Fq4/t/JK3qMaJsDeKA3i2NLgRNx+OoZFTz8kWF0JhUTf/EWb++KI3zCU4J9j5kl6Gi5mDmTfnu45FuHrgB1WlKPZnHDcCxrPVCA6+QWWA8VPACgNC984STOqAqxbHMrtf/zrocF9gMIsP2g9W6SegKtvzEM1YdIw3jowjrWLK5Fq5/gDxbhJLUn/IcaBwlcR3PDykaUhotPKuKjJxfhxhyvQtwLICAZ1wTC5ZB40Aj+zEOWu0P7i2m3s2j9VeQXf5RIh+NVeg8DECuNFbR45h9tLN3cihBw3/RqbFuatmnvivbWAYtIm0N+yUUsXHeZ6RfShyR/2f+lujrJN2dqSj97LNL/P7hJP8r1Up6H+0xT//tSU5SvjC1lRKGPxpjL6vc6PEC8/2hII+S5fOSrj/DBgxFmzhQ880xWN5W9Bxg7TyCExmUJwbAJfTzhP+yjNEif5L0dMeav3WlszdRKyov8KMfrE+pVdhNxTTC/HEssoL5eMXaeyP5NDiX0Wbz+E4QLP0tnq9fkdpDsQjZPRCmNDFgsWLODt1sTVIVt6s6uRCW8PqHepVdaRFpdgnmXsmT9edQKN9tQKHMF0FrQgGbJmwE0i01vvxee7k/60zvadRYzjxoQlqAz4vDt501y48pxpYw/Ni/VJ+Rd7f6tB/fz0Bofy5ZlZXcyV4BlmNKzG7+G/JKTSURdbzlFrwkdhKspC1m8eMmJTKoMIbJodU73CS1taGb51k78lmD+jGrvYg+EY2OdLvkl4+n0XcmyWpelmc8OZPYH6+oks1A88FYllnULsQ5FTqrIg1EBBDqhqD+7ijOrQ9w9rdpY9qycpfEac1c0klSajx+Xz2dGF+N6gzP7C4UE8U6FtOpYsKGUWahM2yQyU4A08I133kY4vwTHa17v1RQJcOIupx2Xz9fGlxJ3NReMyGfW2JKscvquBitgsfb9Dv6roRmAu8+pIhT0+oT2K8fJhCKvqALp3oAQmmWZyfbBrXidlnwTTdlnRiL9P8GJS9DS28bYe/ijleY3nxrB8YU+dMojTK0K86ONzSRdnXF0KjA9YC9tj/LFMaUML/ARcTXPvt2O5bc8OpV9L0wYthFrMp+8+hG+VN4OyIOlRQ+uJWOXGevviHkE84IopTzh78WSSIEbdfnCuFJmDAvjao1PClylGVHo45aplai4i8zQCygN0pZsb05wx+omAG48vZzh5UGUNz7ZmwYIXFcRys8nmbgNITRjx4pMDM2BrX89mkWbRmGL11COlYqtvOvf21pryPMJNl4ximPy0tbfRPNaQ1Jpxj+2mbd2xhA+mVFhK33RloaXLz2J8eVBHt3UwuVPvuf1Ce0PPEmpQSQgMYZvTXyXutTilUPyAOl+H5GcQyDsQyvlCX/v1l/FXW49q4pj830orbsstMCkQgOWYNG5NWiVOSBOj08mEy43rDTjk184pYhzRhZ4gHh/NkO5imB+EFdeC0IbGT6UEKiuTlKLYvGG45DWpUTbtJf56T3udxOKUTVhrptUZkKXvQTTkgJXaz45soBPnZpdk1s6LfrnzW088XY7ljDjk9JKFxu8sw+ujbVrpPwyP9hQTS3KMJVk7QFmSuPY1dWECkJo7Xqxf+/YSyvFwnOrCVgitUB9P38OWDijmmDQyqrJTaMREm5c0UjEUZxVHeay8aW4Uc8L9IoFlHIJFxWQ5Eojw/vvFu399rQ2wHfRK8UIezOWXYaTxEt99gZ8HS4cXcyTF44w1voAApn+999Z1cQdz2zDDts4GcbxlhS4EYe7P3YMN51eztaOJON/vpm2uIuWwhul3yuHgO0TJBPbKFOjuHxiJCXuOjMPkOZfEf5LCBeVe3n/3i2HdjXBoMWCGTUmXj/IFUlpJrxuOr2cERXBrMiwTJ+Q5HsvNrGlI8mx+T6+PdX0CXleoJfIxtQFhrHbvtgs6u6dU2g/CjDTZelSC+18DSfhURgfAPheP6WCk4v9RkBFBkqjNXk+yYJza9COygoQS0vS2p7kthdMn9A1E0s5pSaMm/DSor3etutolPt18+unVWYKsFRbCKH54JRpBMITSUQ88Nsb8E0qhpcHueWMil6B7wFDGa353EmFfOzkItx45oDYURorZPHYa808vy1CyJbcM73KtMV7Rmpv+beIRzT+wJksXnsG9fWKWfuS7O4fBAv5JWw/cPjcK4MPZgm0o7h3RjX5Prlf4Hugp6OBxefW4PdlB4gRAuWa8UlXa/71hEL+ZVQRbtQbn+wVC/jDAuwvATCmQhxYAbQW1AqXBRtK0fwrsQho7Vn/nhZcCNyYy3knFnLJqCJcrbMWPEuYmH5sWYBrppRnldNPj08+/047v9jUCsC906rw+y2PZn3fZI5FPAJafI4lqwqpP9/Zu0lO9gp+pf4U4cIS3KTr+dY9Y3i0xrIFi8+t6fm7hxBGGUB8+xkVDMuSHVprjbAltz7XSGvcZVx5kG94NOu9u2on4RIuqIT8j+8h472HQDNT4Y7+N7RXZ+81fo+5XDW5nEkVQWONxaE+GyPIRQGLe9OAWGTRJ+STbN0V5+6XzfjkbWdUUF0S8PqE9r1oM5qk9b8DsHGH7l0B6urMwMvCjTUgziUeEQiP5qQn8FWOoqLYz39MrUTpwy+LpAHxv59SxIwTCrMKhZTSyKDFkjU7eKM5TlnIov6cSpSXsd7bX1rEIwL0R1mytoJltW7PMKiHgKeqZdL9BHmFYbRyvMrvnt5UJRR3TKuiLGThap0jS2veZMl5NVi2yBgQp/uEojGXm58zadEvjSnhtOM8mvV9fK3ruIQKC9D2BXuHQXKf8Eerz6K88Gcf4Bt3mTIin6+OLQHAl6PqqyUMsJ1cEeSqyWW4scxbptN9Qv+7qYU/v9eBz6NZP3AYhLgIgLEz9Z4KoLVpGb1rYxmIaSSiwsv+7GVvhenjkULwwrYIP2poJrX0MQfhlQHE/3FWFZXFfnSWNCgCmLuykbirmXlsHp8fU+J1i+6dDUrEBFrPpG5VIbWiKwwyCpAeHws5MwgVFOE6XvanZ5wedbl0fCkzjskD4PYXmrjm7x/QlnBT1d3DdtJorSkLWtw1vTorGhRXGyqVDVs7eShNs35OFXkezfqe8aubUATyKigJTzUyv0x2K0DD02liso8jrbTL8O4N0K6iMN/HXWdXAfC//2jjb++0EY+63PPyTgOOc9CWLFOA+EtjSrJel6S1Rvold6xqYnvE4YQiPzecUYGKe16gx9NU2D4Akw5tqOjhAerPN2sotT6PZBwz8+sd0++juPWsSjOTm1TcsKIRgUAGLJa8vJP325NdTW6HD4UFUsD9M4chpMg4jlcahC3Z2Zpg3otmfHL25HKOrwx6fULdUazASYDmfAOEZ7pGAcz+VU3h2hOQ9sk48e7nMYSPGXRxGV0T5lsTywC4b+1O3toexfJLpBR0djrUrWoyniIHoDMNiKdWh/jihOz6/VWqQvzjdbtY2xSlwC+5Z1q1CYO8aBaEliTjIMRYlrx6LEJo6rSUXV7ACp5FMN+HUt7gC+lBF5h/bjVBW/B2a4L7Vu9ABixcpXFSefjHNuxm/c6YyRTlIBQSKUD8vXOqKC30pTpGM4LpIAWOo5m7cjsamDWqiJkneuOTXUhLuS6h/CBaGxzA07I71NHuDITw4v808I05XHhqMZ84vgCAG1ZupzPqIKzu9KeQAsdRXXn4XHkepTVVYZv6c6pQCZVlWtRi+VutLNvcigDmz6jOqr4wyHVAIyzQchoA2wqEZB5uyuRNwUkM+fhfYLh9gkGL+dMN8P2/9zt4/PVmrOCeTAyu0lgBmz9ubuWvWzpy5gXSFeKvjS9lYpa8oFprhCX59srtdCQVp1eG+MrE7OoLg/rxukkQnAlAzVOuRAjN/E3laEalQMKQviUpBSrmMvuMCkaVBIi7mtnPbjtocenm57YbMJqD60u/gy0FS2Zm13SnNEi/5O2mKIte2WVyHFMrKSvKvr4w+ICwlikZH8ND/yiivl4Za+9PnkIglI9yh3QjiUzt7h1REeTm0ysA+MGru2j4IILlt3oterlaYwUsXn6/g1+92WLAs8oFIDakWucdk8cl40qy6vdP06zfu7qJd9oSVOfZ3HaWR7NuukOTGl+ghETnyXQBYNedgC8IMKSHX9KDLvdMr6bAL9nakeSOVU1Ivzxgd0i6Pfn257ezKxVq6Fx9Hg3zp1dTmO9Du5kDYmEJOjodbknRrH99fCnjjskztQExpB+yiz8Erh7brQDY44Z670i61fn8kwqpHVUEwC3Pb6e1PYmw5QFvx+ThBe80J/iwI4nW5GSlkRTGwxyT7+PWsypRsSwBccjiNw3NPPNBJwFLcN+M6tT3GOJYQAjQcnwPBVCjcV1ysXl7oAJflMb2SRbOqEEAKz7s5NHXdmOFrIOGNLYUqKjLVZPKGF8eRApyZmXTgPi6SWWMPiaMSrhZxPHGg6Rp1v95RD4XnVI8tLdPai1QLghONQqw5M0AMCKFjofkraSt/9cmlzGpIkhSaa5/tjHlFMXBcYOjKC3yU39WJQB/eq+DHVEHzeH71fR/3W8JFp+XHbViGp+sea+Dn73eAsA906oIBofw+KRIZYK0HslSbUl0ogqoTC25HnJ3khbgyhI/dWca4PvjhmZefq8DK2AdNK2ZnhOYd3YlVWGb5rjLxU+8y3+u341IAdKcAGKdWpQxJjsLrrVG+iTfeX47u6Iup5YG+NbpZnxyiKZFhZF1UcOHr5VLHI5DWnkol6FYAe4adDmnmvKQzfaIQ93z25F+edD9XpYAN+4y8dg8rhpfCkD9i010djoseWUXjZ1OV6tzLgxXmloxHMq801NpED5J4+44d760A4BvT6ngmLKhOj4pUiGQKETZx0hs9zh8fjEUM0BpAZ4yIp8vjykGYN6LTexoSSDtTCjMjfTMn1GNXwpe3RHjgbU78eX72N2a4DsvNhm8lYMEg0wxSRxf6OfGMyuy2zWQatv4z1d2smFXnOKAxZ3nVGc1hzzIcIDC57cQznESrOOQVnbrDAdZQmDRudXYqW0sP1q3Cyt4cOCbbpeYNbaEjx2XjwbmrGwkmVSGxS1o8ZNXd/XoE8pBuJbqOr3x9HJOrAplDIjT45PxuMtNzxma9ctGF3H28ak+oaGnBBppgcWxEqGGD0XBt3sMukwflofSMGdFI66j4SB5/DQvaF7I5u5zTLvEss2t/G1zK1bQEN4KKXAdxdwUr38u0sxpasWQLVlwbqrTk2zSojZ/eKOVp1I06/dNr86q7XoQeQBj+RTHSZSoMSNNQ8cKCAHK1RQV+PhuatDl0U0trHi7LWPrr+IuN5xZwQlFftoTiptWNJp6QcqRpvuE/rK5jd+/095V2c1JxirNCHdK9oBYSLhxZSMxRzFtWJhLx5fgRl3sIQUG0qt7RI1EUG5ya0OnBmAJI8C3pQZdmuMutz7XiLQPDnzTvKAnVIaYc1o5APe+vJN3m2JYe60+SvP637CykUSKvzMnFeIuasVqAoHMqRVNn5DFpm0RfrDejE/eeXYVhfk+0wUzZORfm153dKUEShlCm4/Sgy5jhoW5eqLJ3Nyxegcf7IpntLtLkGqXSPGCbm6Js2DNDmQvniMtcK9/GOHh15q7gGyuAPGokgDXnVGRPZ+QX/LdVU180JHkuAIfN0+tQMXVEEqLCowCUCLRuhCth0wVOD3osuDcGoKWZMPOGD9cuxMZtA4qnJYUuHGHj51cxMUnFQJmTiC615zAnkpgBK5+1XZ2x9yugZdcAeLbzqjguPLMdw1ozPhkS3uS21eZ8clrJ5ZxcnUoyyrzgMYApkQuKJEg8k0INPi/eTpz86+ji/nnEfkAzF7ZSCLhIjIAviiNz2cxf3o1AH98t4MnXm/ZZ05gb7wlbcnOlgR3vrTDbI7UuQPE+T7JvTOyS2mqVJ/QI+t382JjlLBPcs/06pQYDBEvoDVoEZSg7aGQBUhnbkIhm/tSAvzfb7Xxl1TmJrO0p8s3TitjYkWQmKOYvWIbQh48z++m8vA/XLuTN5vjORmi7wmIPz+qiI+clPnyPZ3KBChXM3flNpSGz5xYyMdPLhwaNOtCgHYBXSAR5BkMMLhBgJUadJmT2ujSnlDcsGIbwsoM+CpHUV0a4PYzTb/P91/dzaYPzZzAwYQ5nYdPxF1ufG57zoboe/gmFp9bje2TGQPi9Pjkyrfb+eUbLQbMT6/G57eG0vikkOY1BIBvUnF8ZZAbTzeZm/vW9p656d1gpNslqigLWmxpT3LXi01dA/JkLHA2T2xqYfnWztyNT6YGcMaXB/nmaRVZjT5206xvpzXhMrE8yNcnD63xySEx/9s16DLDDLpsbkkwvwfDw4EFzPCCnnl8Pl8cXQzALS+YOQFpZZvWNH967orGrspwLvxAOqSqn1pBTWkAnSEgVhosn+T9nTHuTdOsn1lxSPSMAy4iVgoE+YNeAdLA9yMnFTHr5KJU5qaRaGz/mZu9hVYIwcIZNdhSsOKDTn7xWjNWKPMVp11eQIMVsFj7fgc/f70lZ8WxNCAuClh8b3p1VhTpbmp8ctGanWxuSVARspmXYqMYCoB4UCtAmuHB57NYMKMaAfz+3faDZm72UJ6oy6XjS5g2LExSaWavaDysLI7WGuEz45NtCYXMUXEsDYivGF3MtBMy5wJKj09Gow43p/qEvjKmhMnDs2OjGGg5IKQETYdMVwQGM/D9emrQJeoo5j7bmFHmxiQKTLvEXal+n/9qaGZNhnMCBws7PtgV4761O3NWHNsTENcgLZE1IH789Rb+8n4Hfkswf8bhrYAaOB5A04nhxxpUudB05qaqJMB3pvbI3GyLIDPI3KTbJW6ZWsmx+T52RB2+k+GcQKZhx8KXdvBeWzJ3adEUIJ5SFeKrhwhmb1jRSMLVfGR4HhePKRnc45NCaAnCGYxans7c3DnNZG7ea0ty1yqTuTmYxe3iBR3WzQs678UdWcwJZBZ2RKIOt7ywvSuGz9n31vDds6ooT3EBZRLKp/HJq1s7+VFDMwB3n1NFXmgQ0qxrDcICdIcE3WFigsHjANKZm6l7ZW7aOpIZAV8hTLvEfdMNL+japigPv5LZnEA2XsAKWvxqQzOrGiNdMXwuPJ/WmrKQxR3TUtSKWdKs17+wnaaIw4nFfmYPVpp1cydRiRBtg48T1GRuFqQyN3/f0skvN+zGCmUKfA0v6CdHFqA0XP9sI46jDjoncCgxu1aauSsacxv+pZTpynGlTMli14BKtW3saElQv9r0Cc09rZwRFcGs1rgOhNAnNarXLIHdBgMMDvlPZ24un1DKtGFhEq5mzoptqa+nD541cg0v6L0pXtBfv9nKsxnOCWTtBbTxAs+9085v3mzNaVo07Q0Wn1eT1c6wtGf60bpdrNsRo9AvuWta1SAbn9Tp+m+zRLPThEAD3wMIQDuK4gIf3z3bAN+HNuxm3ZbOVObm4JZTxV2un1LBqSUBWuMuN6/cc9Al9+GoqcZ++7ntRFNClpvle0aZptWEuWJCWca7BtI068mkmWbTGi4ZVcy5Wa5x7d/yL8ygBqJJIvU2Ew8NfA8gpQG+t51VyTH5PrZ1Jql/IUVtmEm/T1IxvDzITal2ibtf3smWnZm1SxzqSadF32mKsnjdrpxxi/YExHefU0VxQea7BtJtG3/b3Mrj/2hDCjP4Ly0xSLCiWXqI0NskWm4ZDE5NClAJl7HHhLk6lbm5fVUTu1oTqUmvDICvo7h7ejVFAYtNzXEWr9nRJ6FPbwIn/ZJ7Vu9gWw6pVNKAuDrPpi7LXQNpmvWbVjbSmVScURXiyxNLB8f4pEgpsmCLBPf9FE/KgP5WIkUDuGBGDQFLsKoxwk9fNdSGToatzjNOKOSSUd3tErGY2wfAt/ewQ9qS1vYk31nVlLOZgZ6A+OoJpYw/Ji8rQGz5Jf/YbjwTmDWuJYVmfHKA64DhBtLuVoljvU8yoRnAbRHpfp/PjC7mghH5uNpQGypXH3TQJz3oYtkitQcYnnq7nd9tas0oa5RTLxC0+Nl6Az5zlRbtuWtg8Xk12X+mgMU9q5t4ry1JTZ7NbVMrUfEBDoiFkDhxhWO9L7F5H+V2Ii0GYoCXztyEQzb3TjODLo9sbGHVu+0ZhS8yZf2/MrGMKVUhIo5i7srUoMsRvI70zIDjKG5Ymdu0aLr1+iPD8/j8uJKsBmeEJWjvcLj1BUOz/o0JZYweZkh6B2afkDacQJpWlPxAIvzbgSYsO/NcWX8DvnGHuWdUcFKxn90xl1uf254xw4N2FOU9iG2XrNvFm9uiGbVL9IUXsII2f32rjafSVCq5qhCnQsT7plWTH7Yz3jWQpln/5YbdrPgwQtA2fEJ64M5QaSwbtN7G8WN3SK4dFQfew/LlckzpCAJfxcjKEHNTFCX1LzbR2Jwhw0OqXaLu7CqqwzbvtSf53otNyIDMYYNatvbJZOhuWml6ctIUKLm4K1drhhf4uPWsqixZINI069twlOaTIwv45ClFA7NPSKOxfCDEO9QKNxX3y9exBt6GeCEE2u3e6LJuR4wHXtmJlQnDQ6pdYuLwPK4cVwLATc810t7pmDHJo/SdelKpPLhhd07Tomlccf3kMk6pyXzXQJpmffW7Zo4BzPhkIDAAadaFSIdAm+gGvs6GgebO0pmbj51sBl2UhtkrGnGSOqvMzcIZNfgtwfKtnfymofmIpD0z8QLSL7ljVZNZuZRalZQrQBywBAvPrc5q10B6juG25w29y5jSANekaNYHnhfQgNrQrQCWtZ5kjIGSCeqmKJEsmGGA79LNrSx/qzUrYtvPjy3hI8PzzKDLs9syWohxpLyASFGp3LG6qWt3cC4B8SeOL+DTozOnVkwX7LbtjvO9Nd006zWlgYHVJ6S1RSIKQjZ0C3zC9wbxaAfSkgOBJVr2oCiZUB6kNeFyU4YtCyZrpMgP23wvNejy0GvNPdol+sfXT1OaP/jKLt7IIZVKFyAGFsyoJhTMvN05naq9/+WdvL47TmnQ4s5zqtDJAZIW1Vpj+wTJeDOx+JtGAbQWzD11J4I3sf0g+jcQlgJ0UlFdEuD2M0zm5p41O3l/RwyZAfA1WSPFjWdWMrLIz/aIQ/0LuRl0yS1W66Y0v3FlbqlU0lNoJxT5uXFq5u3Oe3ym1Pjk5aOLOfP4zDtOj3L8r1IyvpGbp7RSVycl87BS324Nth8Qqn9/B4FKKr47vYqykMWm3XEWrdmR8aCLSricVBVi9mTTLvGdVU3sbM3NoEuuTzot+uQbLfx9S2dO06Jpj3LT6eWMrAziJjMExKnP9LtNrfz+nXZsKZg/ozrlAfp98KBT2c7VAGy70OqO+YW1or9zhKaB79kjC7g8Nehyw3OmZSGbQZd7Z1ST55Osbozy43W7MtoEebTP3BXbunBAbhime+4aqEE7me8aSLNeG5p1zYxhefzbuJKMO06PYggk0C4I9RwANe1akl6N5MZWEetIIs26mP6K3qUlWDCjGlsIfvdOqmUhmPmgywWjivjMiYW4Gmav2NbVLtFfxT+dgnxlSyc/S1GpqBynRT9zYiEXZJHXT6dqN34Y4YHXTJ/QXWdXUZDv68fjk1ojLYtoRwwhXjS/N1NJ6oXhRm877W2Usxk7kCsjk9OT3uhyxYRSzq4JE3XMJJUhtT048EVp/AGL+alBl19sauG5d9r7Rdoz0xTk7c9vpz2Ru5mBnoB40Ywa/FntGtBIv8Wdq0wH64hCHzf25/FJLRS+AKA3cu3ErWgtqBfKhEB1yy3qhUKIZ8wf6l84QKQYHkoKfdyZGnS5/9VdvNEYwR+0EKn0Xu8vs2PXjblcc3o548qCtCcUtz+/HZ9fIg/4d/vHSyDw+yUf7o4zP8dUKun3Gl0a4LophlrRb5t7O9Bnkgh8PklLe4L6F8345PWTyzixKoTbH2nWBRrbD1osB2De0xaADcDYmeng8v9Q7tfRWvQnunQpBG7C5TszhzEsz8eGXTFuesbk7eMR5yAOy+zqqi4PcusZFV27wN7/oBPybEg6DITjpn7+x3ONzDq5kHFlQROK5OAx9dw18NjrzXy4Iwa+gxMluCnr9NDqJmadXMhHh+dzz/RqLn78HaSvv4FiLXGTIPm/njIvusCBEJq7NpYRcv6BZRfhOro/JHctAW5CMa4mzMuXnIgGNrfEaegittUHVR6pNKPKAowrCxJ3NX98tx3H1WgxsLr/pBC4ScXYyiCnlgTMd8vRE0rvjWvYFeeNXTGUFBkV36QQKEcxsiTAhPIgfkvw8f95l7++lRk2O2IxpO0TOMmdyOCJXDuqLS3z3ddXpw0eWPTq7wkVfoJYh9PlIY6qAhjr/9fPn8BHh+fjnb7MEeamDr5+Z4zTH9uMSmGVfqACDqECi0jbb7l+wiyWaota4bKngD9tMkJCPo6Un+g3ac+ow+fGlfDR4fkkXM2dL+2gNeqgMnBOApPau3VqBRUhm+c+jPDfrzej+2HOPytPoDWFQZt5Uyu6Ojpz5aqVhtaES/2qJpTS6AyDAAmEbMEtZ1YyoTzIlZPKeODFHdjh7EmE+yT9afD+EwA0PN31pXoqgAG+Qv2ZaHsUIUPoDEaq+gyzdO/ivSc16PLjhmbu+OsH4JcHNytSQMThc1PKKQ1YRJKKK/68lbc/7EzFtwPYVAsgoajJs/nGhFJTnMpBLCQAhabIb7Er5vLYqiYI22RkLaSAqIPflvzHWZXUnVnJ0jda2R1xkJY4igZHayzbItrWjnD+bADwTJd6ejEcXWHQ+j8SKriAaLtCCOtopT2diEPdzBrmTa2kKeIw9tHNtERdpH3gC5UpU1YSsthw2SjKQxZ3rN7Bd5Z/SDDfd/Qt0uF6AFJ7joMWm64YRWnQ6pLBXIVB7QnF6EfeZEenA7bIYHumkTW/FLx62cmcWOTnB6/u4po/bcUKH1UskAp/2p/k+vGfZtZSi2W17h6yslcYJED+5miuCElzc55Y1T3oUvdiEztbEmhLkHA1jtr/ywUSMZdbp1ZSHrJ4pzXBPasNL2jcUQf8uwPhlVAabQl2tSa4fdX2nHaLCkzxrcAvuWNaFYm4i6s56GdKKo0Sgs6Iw7efN+OTV44rZeKxR5lmvSv8kb8AYEyF2MdYdp15M11AY8uniLS1YNnW0egQEwi0q7l3utnFu2Z7qmUho0EXugZdrhpn9gDf9Px2OiOZLsQYGEelGNweXreLtU1RUyjM0ZdL9xx9cUwJZ48syLjRLd0ntGxjM3/fYmjW70u1qx+VNnOT/bGItO1AtP+5h4zvRwGE0CxdanHNmF2gnySYB0K4Rxz4xhw+PqqIz55U2JW3dxyVYcuCueiFM6rxW4K/vd/Bsobm/pOSy2HGBilQjubaZxt7/m5Oocbi82pMMKB1xp1CaLMGKqk0/3RcPp/JYu4gt19AuATyQOjHufasNuqW23tPPfYyADMr/e1/gpMA9BEbkunZsrAgtcr0F2+0pLg57YN2QqazRrVjS/jI8HzirmZOjoln+9Pp3vTYxi/faMlpt2iaWvHMqhD/b1LmuwbSNOuvbOnkv3rQrIeODs26JBHRWOLHAGzcoXvFi3ucWuGitWDlppXEI6/iDwu6C5FHwPq7XH1aOePKg7TEXW5ZuT2LQRdNfp7N3dNSgy4bdvPq1k7sfjTosvdnPtwXKUbnm1dupyOpcjZEbwyoAb93nl1JWRa7BtIjnXXPb2dH1GFUSYDrp5Qf2T4hjUsgLEjEX+KaCWuoq5M9we8BPACmT2JZrYuwH8T2iyPRHJpeZTqsNMCtZ1QA8L01O9i6KzNuTitFbPvtqZWMLPSzrdPp4gV1+2tzq9KH/XJdhbIEW5qizEuxyuWyT0hrTUXIzmrXQJpmvaklwR2rzfjkjaeVM7z8SNKsa7BsgbD+0/x6ptx/wNwbchZCs+iVYoS9Gcsuw0n2KX2iJQVuxOEnFx7Hl8aU8PruOJMf3UwyFdnqgzwolVSMKg/yyhdOIuyTfPVvH/DjNTv7RyGm1wBeUxSwzS8O81oNz6vGJwTPfv4ETikJ5KxPSNOdYTrz1/9g7QdmObibgUeWgNSw5tKTmFAe5LFNLVz25HtHgnFPmdHHxDbK1CgunxhJfap9/qP2fnyfpm65zfWTW1i8/qcE82+gs6XPWiMsse+gy9yVjcTjLlbIzsCiCVBwz/Rqwj7Ji41RfvLq7n7Z6pxW1p998jg+NbLA9PuLHBWxlCbokz3sWK6SKcZALTq3hvN+9Y+MRjO7aNajDjeubORPnz6efzuliIdGFrDy3Y6+nr9WBPJsks5DXD6hk7rlNvXn99r1eACBflqBFtgbf0i0/WqECKJVn1SGdWrQZeG51VhC8MTbbfzhjQwHXYTAjTv886hiPn1iIQDXP2sGXSy7n874CygNWpQFrT5VtFwdO/XIzz0mjytPK+fhNTsysuLptOifN7fyP/9o4zMnFnL3tGqmv/9WH3KwpQZfIq3t+HgYtIB5+23v378C1Ncrls6zqB37HovW/4K84v9HpG+8QLr6uCPisj3iMOeZzFaZ9vBYRBKuKd9vauGFd9szyhodlehHA5bkc797nxOK/LnPomHmH/J8MvefG+h0FPgyZ87TGJr1Oc9sY2J5kDea433dhuISKrDpaP4Z105sNI1v9e7B7qz3U6cl9Wi+/9opCP96lGN1VdZy/OC00liWIN9v0RpxEHaW2NvVlOTZNEfd1Pqnfn404Kq+ff++Sl3ZMvu/42gCfknc0ZlI3qF/ayk1iAQkxvCtie9Sh0hNPR6CAgAsXWpRW+uy6NWfk1d8GZG2vmuT1sbUCCv7xFN6sfVAYWgS9G2boehDvToUWCVEaiV73z4eh3CRTWfzg1w/8etdsnugUPGgb9kwS5tpejGPWCSGlH22U1UIwztzKO9uVr8OHIq+tCD11cvto9eh5hR0n/cVa41lSaIdHSh1J1oLGhoO+mkPrgD1QrEMyewJb+MmfkSoQKL7pjB2uMMTelDtuh98R/ftm7sECySu80PmTP6AZUjq69XhKwBAwzzjBQJ5dxLpaMb2DQgKRe8MmaPw+SWdrTvQ8l60FswiI4CVmQLU1xsv8I2TmnDduwjmS45Qe4R3vHNw8VeaQJ5EufXMGbebZchMqf4zj8q0FsxDULrZh4q9hj90Eslo18Zh73jnKB0Xf8giHtlAOHEaf31bsaxWZRpxZS68QmjGIrh2VBzBdVi2GGgbZbwzmAGGuparpiSZNSsruJGd9a4VLku1xXUT/kCk7XHyiiy09kIh7xyt0MclXGQR63yM2ZP+3pPtoW8UoCcgtriWWKQV2yc8QOydowJ8/QFBrGM3wbw51GlJw7ys5fDQMrNpTVu0/iryix+ko8VBCNt7Jt45gschXGjT0Xw5syc9eijW/9A8QM9Q6PoJD9HR8jfChbYXCnnnCMb7bkr4n2T2pEepW24fivAfugIANKBBC3zWV0hETSgEyns63ulr6ccXEMQjO8H/NerqZBen1SGcwytOp93O4vWXEi56tE/7hLzjnXToEyqw6Wi5mDmTfnuooc/he4B0KFS33Oa6CY/R2fooeUU2WjveM/JO3xh/7ZBXbNPZ+hBzJv32cEKf3HgA86EEtcskZ44K4vetwRc4lXinQkivQOadXAq/SzDPIh59lea8sxj7UpJZs9ThLnc/fCFNf4AbJnXiqEtQbgzLr73UqHdyGPan6M2dDhx1CfUjYzTM0ocr/LlRAIBltSYUmjP+VZLRqwiGLYT0QiHv5OZIy8UXlLjxLzN3wiYz45ubLUa57dCu0zb1wmHhukUUll9He3MSgc97gt45dOtPkvwSH+07v8vsSbd1yViudCunH7Ye4wlmT7qezpY/kFfo80Cxdw4L9OYX+ehsedwI//KcCn/uFQCh4WmF1oKYdQmxztcI5tto5RXJvJPdUcoMt0fa19Acu4w6Lfcmtu2HCoCZHZiH4KbR7cSjF+ImPsQfstDKK5J5J1PLbzI+ifh7xGL/Sv0UQ2yVA9Dbtxig5+nqF3plEr7ws2iVj5PUCG9+wDsHEn6l8AUlsItE5DxmT27IZLi9/3iA9EkXya6fvI5o5CKklTQzBNrzBN7Zn+U3lIZCdBDrvIjZkxtMsau2z0LovrXG9ec71C23uWHy08QjF2PZLpadJsjwjnf2MP2GzNZ2ibZ/mrmnPX8gSsP+HwL1PN3p0Qvxhx9HORbK8cYpvdNt+S1bIG2XROSzzJ70VK7TnUfHA3R5AuFw5Rofsyc9RSLyWSzbbLrzwiHvaKWwfRLpc4608B85BQB4eEqSh1JKEI98FmknU/QqXop06Fp+U+EVspNE+yeM8C8/YsJ/ZBUA4KopyVSh7Cninf+MkG34g5ZXJxiSwu8QCFsgdpKIXMDs0/56JGL+o6sAPYHxnMnLScTOR+uthAosr2I8xIQ/VGCj3HeIRs5n9uTnjobwHx0F6KkEsyeuJRmZQTKxjrxib5ZgqAh/XrFNMr6ajuZzuWHShqMl/HBUlrf2OOliWd2qQsqKfkEo/1N0tLigZV+uY/LOURF8jRCKvBKLaNtveW/LFSy4oLMvi1z9XwEgtYMg1dq6pGE+wbw5xDpBuS5CWJ7kDBKwa9kW/iDEI3dx7bhb93n2Q1YBzAUZ2sV6oVi84Qps/wNIGSYe8ehWBkPIE8yzcd12nPiVXDf+16axDd0XvT0DAwPso4ZCU59azHfduEdIRGeg3A3kFxu6FW+6bAAKvtJo7ZJfYuMk1xFvm2aEPzXM0g+Ev/8oQOrK9gDHnTvOIdbxM8KFVqqHyEuVDhzhd7H9glCBRbTjYWLvTWfOlNeOJtjt3yHQ3mfWUqtrq/ei1y7H51+Ez19KtN1BY3kAuV8DXdPHn4w34SSu5brxv+4v8f7AUYA0LliGpFa4LFx9Av6iH+AP/QuxDnCTLkJ6ALl/PTAHy2cTCEM88gRx5xrmjt9iMn2o3pZUewqQyenpNu9v+BrCvhNfsIxIqzKf3muoO8qGyjyHcJEkHmsCdTPXjP7pPs+un56BEUrU1UmYZ/aV3ffyCILhe7D9n0cpSEQd8MKioxPu4OIP2SDATT5KZ+IWbp64lTqdel71/b7ZcWAJzR7e4PWLQHyXQHicCYscB4HV17sIvaM1GhfbZxPIg3hkHcr5NteO+9NAsfoDVwHS3mDsWEFtrUvd8iAV1degxVwC4UqibWaY2oxdeoqQa8EHF2HZhAogHmkE7mHn+geor02wVFvMot+kNwevAqRPT1LUhRtrsMWNCHElgVCYSLtJxQmk5xFyIfjCRQibUCHEo+2g/hM3uZDrJmw3z+LotjMMTQUwD0dQ97TVHRZtHAVyNkJ/EX84QLQDtOulTg8nxu+y+J0R4BES7kLmjHurR7jjwsDdFScGycPqTpkCLHptNLZ9DVpcRjCcT7wTnKSLQHhZo4NepkKjsf0WgTDEOluR8jG0+32uGfNml/cdgOHO4FWAPfDBPNEdGq0/Adt3JYjLCIaG4SQh3qkR0kVrzyvsYe2FuZNAWGD7IB7dghQ/I5n8MdeNe79L8Bvm6YGQ3RmaCtClCFoylm5FeGB9Ccp/CVp/CWmdgS8AsYgpqJlbGIJYQWt0aqOP7TPWPhEDrVeh1U9w48u4fnLLYBX8wa0APT0CM+UeabklG89DisvQ+iIC4Qq0hnjEtF+bM3hnEUxToRFiaRmhFwLi0UakeBJ4lKtPXdl9f8tteFoNRsEfGgrQEyPM6wGWAR7aVE5cfAKhatHqXAL5BWgFiSi4jkIIBTrtGcRA/eIGoAqF1hLbJ/EHAQnxjnaE/BtYywgm/sRXx+3uSiwsRQ6WGN9TgL3P0qUWzGKP1To/3DwclbwALT6FVtMJhMqQNjhxSMbTtQUNCHQ/nlZLT12B2eUspYUvAHYAXAeSsSaEWAn6SaT7d745fkv3vWiLZcvoakIcImfogsB05qgBvUeX4pK1FciCs9HJjwEz0HoswTwfQoKTMC/XMaARQCNMdkmLI4YjTIpSo4X5aX7PtI37AmD5DPletCOOEK8jxDMI/kpCPc+ctKXvgZWGiLX3FOBgWGHjDr2PBbx/4ygQU0BNQ4kpoEdh+4vxBYy8uw64SfNTuZg0otAmNS5AaAHCKJzouvL93btO/2MEUtPLe0mkZYTcss1La0jGwEk2I3gDxEsI63ksVvONU97exwM2VIjBHtt7CnDYnuFp0WtPy0ObyklYJ6OT40CPB05B6eMRVAFF2AGwrO4QXGtjjZUyP9PDbXuT4qXLEyJVqpDS/BQ9HIvrmrAMWoDtIN5F8DpaNOCzN+CGN3PNsbv2VfDlNmNn6qFs6T0FONT7qdMCnjbSOW+m26sAPaR9OG9Vo9UwXGcEQg9HcRxQDVQCJWhVDCKMIIDWNkKGuwuoArSKIISDJo7QnSBaQDSD3oGQHyDFVpTeisV7xO2tnDZqO+f3wqCWBvwAzFT9cQilP53/D2MvrnqOAYyoAAAAAElFTkSuQmCC';
+
+    const state = {
+      screen: 'portal',
+      loginStep: 'email',
+      loginEmail: 'new.manager@a-butik.ru',
+      loginCode: '',
+      loginPass: '',
+      loginPass2: '',
+      loginErr: '',
+      view: 'home',
+      role: 'admin',
+
+      // Этап 1
+      orgCompany: 'c1',
+      orgSearch: '',
+      kbSpace: 'ALL',
+      kbSearch: '',
+      kbSelectedId: 'a1',
+      testsTab: 'list',
+      runningTestId: null,
+      testAnswers: {},
+      testResult: null,
+      adminTab: 'users',
+
+      // Этап 2: Ипотека, Акции, Шахматка, Реестр платежей
+      mortPrice: 6800000,
+      mortDownPct: 20.1,
+      mortRate: 6.0,
+      mortYears: 20,
+      mortProgram: 'family',
+      promoFilter: 'ALL',
+      chessZhk: 'ЖК «Герои поколений»',
+      chessStatus: 'ALL',
+      chessRooms: 'ALL',
+      selectedApt: null,
+
+      // Этап 3: Объекты/ключи, CRM вторички, Зарплаты
+      keysFilter: 'ALL',
+      salaryMonth: 'Декабрь 2026',
+
+      // Этап 4: Отчётность/классифайды, Таск-трекер, Боты/Веер
+      autoTab: 'report',
+      botsTab: 'bots',
+      botMaxOn: true,
+      botTgOn: true,
+      fanMode: 'conversion',
+
+      // Этап 5: AI и почта
+      aiTab: 'agents',
+      aiPrompt: '',
+      aiMessages: [
+        { role: 'ai', text: 'Привет! Я AI-ассистент А-Бутик. Спросите меня про условия семейной ипотеки, регламент MacroCRM или статус ЖК «Герои поколений».' },
+      ],
+
+      modal: null,
+      toast: null,
+
+      // Данные Этапа 1
+      companies: [
+        { id: 'c1', name: 'А-Бутик Недвижимости', desc: 'Агентство недвижимости: продажа квартир в новостройках' },
+        { id: 'c2', name: 'developer34.ru', desc: 'Коммерческая недвижимость: продажи и аренда' },
+      ],
+      departments: [
+        { id: 'd1', companyId: 'c1', name: 'Отдел продаж новостроек', head: 'Дмитрий Орлов (РОП)' },
+        { id: 'd2', companyId: 'c1', name: 'Отдел маркетинга и рекламы', head: 'Ксения Чешева' },
+        { id: 'd3', companyId: 'c1', name: 'Бэк-офис и управление', head: 'Игорь (Ген. директор)' },
+        { id: 'd4', companyId: 'c2', name: 'Отдел коммерческой недвижимости', head: 'Ольга Вологина' },
+      ],
+      users: [
+        { id: 'u1', fullName: 'Иван Ярыгин', email: 'i.yarygin@a-butik.ru', position: 'Руководитель проектов / Аналитик', phone: '+7 (999) 111-22-33', birthDate: '14.03', deptId: 'd3', role: 'Администратор', status: 'ACTIVE' },
+        { id: 'u2', fullName: 'Ксения Чешева', email: 'k.chesheva@a-butik.ru', position: 'Руководитель отдела маркетинга', phone: '+7 (999) 222-33-44', birthDate: '22.05', deptId: 'd2', role: 'Маркетолог', status: 'ACTIVE' },
+        { id: 'u3', fullName: 'Дмитрий Орлов', email: 'd.orlov@a-butik.ru', position: 'Руководитель отдела продаж', phone: '+7 (999) 333-44-55', birthDate: '05.11', deptId: 'd1', role: 'РОП', status: 'ACTIVE' },
+        { id: 'u4', fullName: 'Елена Ветрова', email: 'e.vetrova@a-butik.ru', position: 'Методолог', phone: '+7 (999) 444-55-66', birthDate: '30.07', deptId: 'd3', role: 'Методолог', status: 'ACTIVE' },
+        { id: 'u5', fullName: 'Мария Соколова', email: 'm.sokolova@a-butik.ru', position: 'Менеджер по продажам', phone: '+7 (999) 555-66-77', birthDate: '19.12', deptId: 'd1', role: 'Сотрудник', status: 'ACTIVE' },
+        { id: 'u6', fullName: 'Новый менеджер', email: 'new.manager@a-butik.ru', position: 'Менеджер по продажам', phone: '+7 (999) 777-88-99', birthDate: '08.01', deptId: 'd1', role: 'Сотрудник', status: 'INVITED' },
+        { id: 'u7', fullName: 'Ольга Вологина', email: 'o.vologina@developer34.ru', position: 'Руководитель коммерции', phone: '+7 (999) 888-99-00', birthDate: '12.04', deptId: 'd4', role: 'РОП', status: 'ACTIVE' },
+      ],
+      news: [
+        { id: 'n1', title: 'Запуск 1-го этапа корпоративного портала А-Бутик', category: 'Портал', urgent: true, date: '18.12.2026', author: 'Иван Ярыгин', body: 'В портале собраны все 5 этапов развития: от Оргструктуры и Базы знаний до Ипотечного калькулятора, Шахматки, CRM вторички, Автоотчётности и AI-агентов.' },
+        { id: 'n2', title: 'Новогодняя акция по ЖК «Герои поколений» — скидка до 5%', category: 'Акции', urgent: false, date: '16.12.2026', author: 'Владислав Дубовченко', body: 'До 31 декабря действует скидка 5% на 2- и 3-комнатные квартиры при 100% оплате или семейной ипотеке.' },
+      ],
+      articles: [
+        { id: 'a1', space: 'REGULATIONS', title: 'Регламент первичной обработки заявок в MacroCRM', summary: 'Скорость реакции, обязательные поля карточки клиента и передача на встречу.', content: '1. Время первого звонка по новой заявке — не более 10 минут в рабочее время.\n2. Обязательно фиксируйте источник, бюджет и интерес к конкретному ЖК в MacroCRM.\n3. Если клиент не ответил — делаем 3 касания за 24 часа и отправляем приветствие в мессенджер.\n4. После прочтения нажмите «Я ознакомился» и пройдите тест ниже.', isRequired: true, acknowledgedByMe: false, ackedUsers: ['Иван Ярыгин', 'Дмитрий Орлов', 'Елена Ветрова'], updatedAt: '17.12.2026', author: 'Елена Ветрова', linkedTestId: 't1' },
+        { id: 'a2', space: 'ZHK', title: 'ЖК «Герои поколений» — карточка объекта', summary: 'Ключевые УТП, планировки, ипотечные программы и ответы на возражения.', content: '• Расположение: школы и детские сады в 5 минутах пешком.\n• Ипотека: семейная 6%, рассрочка 0% до ввода в эксплуатацию.\n• Кладовые помещения выделены отдельным блоком в отчётности.', isRequired: false, acknowledgedByMe: true, ackedUsers: ['Иван Ярыгин', 'Мария Соколова'], updatedAt: '15.12.2026', author: 'Ксения Чешева', linkedTestId: null },
+      ],
+      tests: [
+        {
+          id: 't1', title: 'Проверка знаний: Регламент обработки заявок', description: 'Обязательный тест для менеджеров по продажам.', passingScore: 80, isRequired: true, articleId: 'a1', myLastAttempt: null,
+          questions: [
+            { id: 'q1', type: 'SINGLE', text: 'Максимальное время первого звонка по новой заявке?', explanation: 'По регламенту — не более 10 минут.', options: [{ id: 'o1', text: 'Не более 10 минут', isCorrect: true }, { id: 'o2', text: 'В течение 2 часов', isCorrect: false }] },
+            { id: 'q2', type: 'MULTIPLE', text: 'Что обязательно фиксируется в MacroCRM?', explanation: 'Источник, бюджет и ЖК.', options: [{ id: 'o3', text: 'Источник обращения', isCorrect: true }, { id: 'o4', text: 'Бюджет и интересующий ЖК', isCorrect: true }, { id: 'o5', text: 'Хобби клиента', isCorrect: false }] },
+          ],
+        },
+      ],
+      testResults: [
+        { user: 'Мария Соколова', dept: 'Отдел продаж', test: 'Регламент обработки заявок', score: 100, passed: true, date: '17.12.2026' },
+      ],
+
+      // Данные Этапа 2
+      promos: [
+        { id: 'pr1', zhk: 'ЖК «Герои поколений»', title: 'Скидка 5% на 2к и 3к квартиры', validUntil: '31.12.2026', tag: 'Горячая', owner: 'Дубовченко В.', terms: 'При 100% оплате или семейной ипотеке без субсидирования. Суммируется с кладовкой.' },
+        { id: 'pr2', zhk: 'ЖК «Новый»', title: 'Кладовка в подарок при покупке от 65 м²', validUntil: '15.01.2027', tag: 'Подарок', owner: 'Команда портала', terms: 'Распространяется на секции 2 и 3. Оформляется отдельным договором за 1 ₽.' },
+        { id: 'pr3', zhk: 'ЖК «Берег Волги»', title: 'Рассрочка 0% на 12 месяцев', validUntil: '31.01.2027', tag: 'Рассрочка', owner: 'Дубовченко В.', terms: 'Первоначальный взнос от 30%, без удорожания базовой стоимости.' },
+      ],
+      chessApts: [
+        { id: 'ap1', zhk: 'ЖК «Герои поколений»', floor: 5, num: 41, rooms: '1к', area: 38.4, price: 4850000, status: 'free' },
+        { id: 'ap2', zhk: 'ЖК «Герои поколений»', floor: 5, num: 42, rooms: '2к', area: 56.2, price: 6820000, status: 'booked', manager: 'Соколова М.' },
+        { id: 'ap3', zhk: 'ЖК «Герои поколений»', floor: 5, num: 43, rooms: '3к', area: 78.5, price: 9150000, status: 'free' },
+        { id: 'ap4', zhk: 'ЖК «Герои поколений»', floor: 5, num: 44, rooms: 'Ст', area: 26.8, price: 3690000, status: 'sold' },
+        { id: 'ap5', zhk: 'ЖК «Герои поколений»', floor: 4, num: 33, rooms: '1к', area: 38.4, price: 4790000, status: 'sold' },
+        { id: 'ap6', zhk: 'ЖК «Герои поколений»', floor: 4, num: 34, rooms: '2к', area: 56.2, price: 6750000, status: 'free' },
+        { id: 'ap7', zhk: 'ЖК «Герои поколений»', floor: 4, num: 35, rooms: '3к', area: 78.5, price: 9050000, status: 'booked', manager: 'Лагода М.' },
+        { id: 'ap8', zhk: 'ЖК «Герои поколений»', floor: 4, num: 36, rooms: 'Ст', area: 26.8, price: 3650000, status: 'free' },
+        { id: 'ap9', zhk: 'ЖК «Новый»', floor: 3, num: 21, rooms: '1к', area: 40.1, price: 5120000, status: 'free' },
+        { id: 'ap10', zhk: 'ЖК «Новый»', floor: 3, num: 22, rooms: '2к', area: 61.0, price: 7340000, status: 'free' },
+        { id: 'ap11', zhk: 'ЖК «Новый»', floor: 3, num: 23, rooms: '2к', area: 59.4, price: 7190000, status: 'sold' },
+        { id: 'ap12', zhk: 'ЖК «Новый»', floor: 3, num: 24, rooms: '3к', area: 82.0, price: 9680000, status: 'booked', manager: 'Орлов Д.' },
+      ],
+      demoPayments: [
+        { id: 'p1', date: '18.12.2026', vendor: 'СМБ-Сервис (Яндекс Директ)', channel: 'Яндекс Директ', zhk: 'ЖК «Герои поколений»', amount: '250 000 ₽', route: 'Ксения → Игорь', status: 'На согласование' },
+        { id: 'p2', date: '18.12.2026', vendor: 'ООО «Авито Недвижимость»', channel: 'Авито', zhk: 'ЖК «Новый»', amount: '145 000 ₽', route: '✓ Ксения → Игорь', status: 'На оплату' },
+        { id: 'p3', date: '17.12.2026', vendor: 'ИП Смирнов (Полиграфия)', channel: 'Офлайн', zhk: 'Общие ОП', amount: '42 500 ₽', route: '✓ Игорь', status: 'Оплачен' },
+      ],
+
+      // Данные Этапа 3
+      handovers: [
+        { id: 'h1', zhk: 'ЖК «Герои поколений»', apt: 'Кв. 114 (2к, 56 м²)', client: 'Петров А.В.', date: '20.12.2026 11:00', stage: 'Осмотр назначен', issues: 0, resp: 'Артём Таратанов' },
+        { id: 'h2', zhk: 'ЖК «Герои поколений»', apt: 'Кв. 88 (1к, 38 м²)', client: 'Сидорова Е.М.', date: '19.12.2026 14:30', stage: 'Устранение замечаний', issues: 2, resp: 'Артём Таратанов' },
+        { id: 'h3', zhk: 'ЖК «Новый»', apt: 'Кв. 205 (3к, 79 м²)', client: 'Кузнецов И.С.', date: '17.12.2026 10:00', stage: 'Ключи выданы', issues: 0, resp: 'Иван Ярыгин' },
+      ],
+      crmDeals: [
+        { id: 'cd1', stage: 'new', client: 'Алексей Морозов', obj: '2к, ул. Советская 14', budget: '5,4 млн ₽', manager: 'Соколова М.' },
+        { id: 'cd2', stage: 'show', client: 'Ольга Белова', obj: '3к, пр. Ленина 52', budget: '7,9 млн ₽', manager: 'Лагода М.' },
+        { id: 'cd3', stage: 'book', client: 'Сергей Волков', obj: '1к, ул. Мира 8', budget: '4,2 млн ₽', manager: 'Соколова М.' },
+        { id: 'cd4', stage: 'won', client: 'Наталья Громова', obj: '2к, б-р Энгельса 21', budget: '6,1 млн ₽', manager: 'Орлов Д.' },
+      ],
+      salaries: [
+        { name: 'Мария Соколова', role: 'Менеджер ОП', deals: 5, rev: 31.2, planPct: 112, base: 45000, bonus: 118500 },
+        { name: 'Мария Лагода', role: 'Менеджер ОП', deals: 4, rev: 24.8, planPct: 96, base: 45000, bonus: 89200 },
+        { name: 'Дмитрий Орлов', role: 'РОП', deals: 14, rev: 86.5, planPct: 105, base: 90000, bonus: 142000 },
+      ],
+
+      // Данные Этапа 4
+      classifieds: [
+        { name: 'Авито Недвижимость', feed: 'XML · 142 объекта', sync: '10 мин назад', leads: 84, cpl: '1 420 ₽', status: 'Активен' },
+        { name: 'Циан', feed: 'XML · 142 объекта', sync: '12 мин назад', leads: 51, cpl: '1 890 ₽', status: 'Активен' },
+        { name: 'Домклик', feed: 'XML · 138 объектов', sync: '15 мин назад', leads: 39, cpl: '1 650 ₽', status: 'Активен' },
+        { name: 'Яндекс Недвижимость', feed: 'YML · 142 объекта', sync: '1 час назад', leads: 27, cpl: '2 110 ₽', status: 'Внимание' },
+      ],
+      tasks: [
+        { id: 'tk1', status: 'todo', title: 'Замер скорости передачи заявок CallTouch → MacroCRM', assignee: 'Иван Ярыгин', due: '22.12', prio: 'Высокий' },
+        { id: 'tk2', status: 'work', title: 'Обновить фид классифайдов по ЖК «Берег Волги»', assignee: 'Вероника Ларина', due: '20.12', prio: 'Обычный' },
+        { id: 'tk3', status: 'review', title: 'Согласовать акции января с отделом продаж', assignee: 'Владислав Дубовченко', due: '25.12', prio: 'Обычный' },
+        { id: 'tk4', status: 'done', title: 'Запустить 1-й этап портала и Реестр платежей', assignee: 'Иван Ярыгин', due: '18.12', prio: 'Высокий' },
+      ],
+      fanManagers: [
+        { name: 'Мария Соколова', conv: '14,2%', weight: 32, active: true, today: 5 },
+        { name: 'Мария Лагода', conv: '12,1%', weight: 28, active: true, today: 4 },
+        { name: 'Диана Белейчева', conv: '10,8%', weight: 24, active: true, today: 3 },
+        { name: 'Светлана Бурдина', conv: '8,5%', weight: 16, active: false, today: 0 },
+      ],
+
+      roleMatrix: [
+        { code: 'news.edit', label: 'Новости: публикация и правка', admin: true, ceo: true, rop: true, methodist: true, marketer: true, employee: false },
+        { code: 'org.edit', label: 'Оргструктура: компании и отделы', admin: true, ceo: false, rop: false, methodist: false, marketer: false, employee: false },
+        { code: 'kb.edit', label: 'База знаний: создание и правка статей', admin: true, ceo: false, rop: false, methodist: true, marketer: true, employee: false },
+        { code: 'tests.manage', label: 'Конструктор тестов', admin: true, ceo: false, rop: false, methodist: true, marketer: false, employee: false },
+        { code: 'payments.link', label: 'Реестр платежей', admin: true, ceo: true, rop: true, methodist: false, marketer: true, employee: false },
+        { code: 'salary.view', label: 'Расчёт зарплат и автоотчётность', admin: true, ceo: true, rop: true, methodist: false, marketer: false, employee: false },
+      ],
+    };
+
+    const SPACE_LABELS = { ZHK: 'По ЖК', REGULATIONS: 'Регламенты', GENERAL: 'Общее' };
+    const rub = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+
+    function can(perm) {
+      if (state.role === 'admin') return true;
+      const row = state.roleMatrix.find((r) => r.code === perm);
+      return row ? !!row[state.role] : true;
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { state.toast = null; render(); }, 3400);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function calcMortgage() {
+      const price = Math.max(500000, Number(state.mortPrice) || 0);
+      const down = price * (Number(state.mortDownPct) / 100);
+      const loan = Math.max(0, price - down);
+      const r = (Number(state.mortRate) / 100) / 12;
+      const n = Math.max(1, Number(state.mortYears)) * 12;
+      const payment = r === 0 ? loan / n : loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      const total = payment * n;
+      const overpay = Math.max(0, total - loan);
+      return { price, down, loan, payment, overpay, total };
+    }
+
+    function setMortProgram(prog) {
+      state.mortProgram = prog;
+      if (prog === 'family') { state.mortRate = 6.0; state.mortDownPct = 20.1; }
+      else if (prog === 'it') { state.mortRate = 6.0; state.mortDownPct = 20.1; }
+      else if (prog === 'market') { state.mortRate = 21.5; state.mortDownPct = 20; }
+      else if (prog === 'installment') { state.mortRate = 0.0; state.mortDownPct = 30; state.mortYears = 2; }
+      render();
+    }
+
+    /* ================= VIEWS ================= */
+
+    function renderHome() {
+      const unread = state.articles.filter((a) => a.isRequired && !a.acknowledgedByMe);
+      const pendingTests = state.tests.filter((t) => t.isRequired && !(t.myLastAttempt && t.myLastAttempt.passed));
+      return `
+        <div style="display:flex;flex-direction:column;gap:22px">
+          <section class="hero">
+            <div>
+              <div class="hero-pill">Корпоративный портал А-Бутик · Все 5 этапов</div>
+              <h1 style="margin:10px 0 6px;font-size:28px;font-weight:800;letter-spacing:-.02em">Добрый день, Иван!</h1>
+              <p style="margin:0;font-size:14px;opacity:.9;max-width:560px">Единая рабочая среда компании: от Базы знаний и Шахматки до Реестра платежей, Автоотчётности и AI-агентов.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-white" onclick="state.view='chess';render()">Шахматка объектов</button>
+              <button class="btn btn-glass" onclick="state.view='mortgage';render()">Ипотечный калькулятор</button>
+            </div>
+          </section>
+
+          <section class="grid-4">
+            <button class="kpi-card" onclick="state.view='kb';render()">
+              <div style="display:flex;justify-content:space-between"><span class="kpi-icon" style="background:var(--brand-soft);color:var(--brand)">📘</span><span style="color:var(--subtle)">→</span></div>
+              <div class="kpi-val tabular">${unread.length}</div>
+              <div class="kpi-lbl">Обязательных статей (Этап 1)</div>
+            </button>
+            <button class="kpi-card" onclick="state.view='payments';render()">
+              <div style="display:flex;justify-content:space-between"><span class="kpi-icon" style="background:var(--brand-soft);color:var(--brand)">💳</span><span style="color:var(--subtle)">→</span></div>
+              <div class="kpi-val tabular">395 000 ₽</div>
+              <div class="kpi-lbl">В Реестре платежей (Этап 2)</div>
+            </button>
+            <button class="kpi-card" onclick="state.view='crm2';render()">
+              <div style="display:flex;justify-content:space-between"><span class="kpi-icon" style="background:var(--good-soft);color:var(--good)">🏠</span><span style="color:var(--subtle)">→</span></div>
+              <div class="kpi-val tabular">${state.crmDeals.length}</div>
+              <div class="kpi-lbl">Сделок в CRM вторички (Этап 3)</div>
+            </button>
+            <button class="kpi-card" onclick="state.view='tasks';render()">
+              <div style="display:flex;justify-content:space-between"><span class="kpi-icon" style="background:var(--warn-soft);color:var(--warn)">📋</span><span style="color:var(--subtle)">→</span></div>
+              <div class="kpi-val tabular">${state.tasks.filter((t) => t.status !== 'done').length}</div>
+              <div class="kpi-lbl">Активных задач (Этап 4)</div>
+            </button>
+          </section>
+
+          <div class="grid-12">
+            <div class="col-8" style="display:flex;flex-direction:column;gap:20px">
+              <section class="card">
+                <h2 style="margin:0 0 12px;font-size:17px;font-weight:700">Важно сегодня</h2>
+                ${unread.length + pendingTests.length === 0 ? `<div style="background:var(--good-soft);color:var(--good);padding:12px 14px;border-radius:14px;font-weight:600;font-size:13px">✓ Все обязательные материалы и тесты выполнены!</div>` : `
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    ${unread.map((a) => `<div onclick="state.view='kb';state.kbSelectedId='${a.id}';render()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#F8FAFC"><div><span class="pill pill-bad">Обязательно</span> <b style="margin-left:6px">${esc(a.title)}</b></div><span style="color:var(--brand)">→</span></div>`).join('')}
+                    ${pendingTests.map((t) => `<div onclick="openRunTest('${t.id}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#F8FAFC"><div><span class="pill pill-blue">Тест</span> <b style="margin-left:6px">${esc(t.title)}</b></div><span style="color:var(--brand)">Пройти →</span></div>`).join('')}
+                  </div>
+                `}
+              </section>
+
+              <section class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                  <h2 style="margin:0;font-size:17px;font-weight:700">Новости и акции</h2>
+                  ${can('news.edit') ? `<button class="btn btn-primary btn-sm" onclick="state.modal={type:'news'};render()">+ Опубликовать</button>` : ''}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  ${state.news.map((n) => `
+                    <article style="border:1px solid var(--line);border-radius:15px;padding:14px">
+                      <div style="display:flex;gap:8px;align-items:center">${n.urgent ? `<span class="pill pill-bad">Срочно</span>` : ''}<span class="pill pill-gray">${esc(n.category)}</span><span style="font-size:12px;color:var(--subtle)">${esc(n.date)}</span></div>
+                      <h3 style="margin:8px 0 4px;font-size:15px">${esc(n.title)}</h3>
+                      <p style="margin:0;font-size:13px;color:var(--muted)">${esc(n.body)}</p>
+                    </article>
+                  `).join('')}
+                </div>
+              </section>
+            </div>
+
+            <div class="col-4" style="display:flex;flex-direction:column;gap:18px">
+              <section class="card">
+                <h2 style="margin:0 0 12px;font-size:16px;font-weight:700">Быстрый доступ к сервисам</h2>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <button class="btn btn-soft" style="justify-content:space-between" onclick="state.view='mortgage';render()"><span>🧮 Ипотечный калькулятор</span><span>→</span></button>
+                  <button class="btn btn-ghost" style="justify-content:space-between" onclick="state.view='promos';render()"><span>🏷 Акции по ЖК (${state.promos.length})</span><span>→</span></button>
+                  <button class="btn btn-ghost" style="justify-content:space-between" onclick="state.view='keys';render()"><span>🔑 Передача ключей (${state.handovers.length})</span><span>→</span></button>
+                  <button class="btn btn-ghost" style="justify-content:space-between" onclick="state.view='auto';render()"><span>📊 Автоотчётность и фиды</span><span>→</span></button>
+                  <button class="btn btn-ghost" style="justify-content:space-between" onclick="state.view='ai';render()"><span>✨ AI-агенты А-Бутик</span><span>→</span></button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrg() {
+      const comp = state.companies.find((c) => c.id === state.orgCompany) || state.companies[0];
+      const q = state.orgSearch.trim().toLowerCase();
+      const depts = state.departments.filter((d) => d.companyId === comp.id);
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-good">Этап 1</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Оргструктура</h1></div>
+            ${can('org.edit') ? `<button class="btn btn-primary" onclick="state.modal={type:'dept'};render()">+ Добавить отдел</button>` : ''}
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div class="tabs">${state.companies.map((c) => `<button class="tab-btn ${c.id === comp.id ? 'active' : ''}" onclick="state.orgCompany='${c.id}';render()">${esc(c.name)}</button>`).join('')}</div>
+            <input class="input" style="max-width:260px;border-radius:999px" placeholder="Поиск сотрудника..." value="${esc(state.orgSearch)}" oninput="state.orgSearch=this.value;render()" />
+          </div>
+          <div class="grid-2">
+            ${depts.map((d) => {
+              const members = state.users.filter((u) => u.deptId === d.id && (!q || u.fullName.toLowerCase().includes(q) || u.position.toLowerCase().includes(q)));
+              return `
+                <section class="card">
+                  <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px">
+                    <div><h2 style="margin:0;font-size:15px">${esc(d.name)}</h2><div style="font-size:12px;color:var(--brand);font-weight:600;margin-top:2px">Руководитель: ${esc(d.head)}</div></div>
+                    <span class="pill pill-gray">${members.length} чел.</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    ${members.map((u) => `<div style="display:flex;justify-content:space-between;background:var(--bg);padding:9px 12px;border-radius:12px"><div><b style="font-size:13px">${esc(u.fullName)}</b><div style="font-size:11px;color:var(--muted)">${esc(u.position)}</div></div><div style="font-size:11px;color:var(--muted);text-align:right">${esc(u.email)}</div></div>`).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKb() {
+      const list = state.articles.filter((a) => state.kbSpace === 'ALL' || a.space === state.kbSpace);
+      const active = list.find((a) => a.id === state.kbSelectedId) || list[0];
+      const linked = active && active.linkedTestId ? state.tests.find((t) => t.id === active.linkedTestId) : null;
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-good">Этап 1</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">База знаний с тестами</h1></div>
+            ${can('kb.edit') ? `<button class="btn btn-primary" onclick="state.modal={type:'article'};render()">+ Новая статья</button>` : ''}
+          </div>
+          <div class="tabs">${['ALL', 'ZHK', 'REGULATIONS', 'GENERAL'].map((s) => `<button class="tab-btn ${state.kbSpace === s ? 'active' : ''}" onclick="state.kbSpace='${s}';render()">${s === 'ALL' ? 'Все разделы' : SPACE_LABELS[s]}</button>`).join('')}</div>
+          <div class="grid-12">
+            <div class="col-4" style="display:flex;flex-direction:column;gap:10px">
+              ${list.map((a) => `
+                <button onclick="state.kbSelectedId='${a.id}';render()" style="text-align:left;width:100%;padding:14px;border-radius:16px;border:1px solid ${active && active.id === a.id ? 'var(--brand)' : 'var(--line)'};background:${active && active.id === a.id ? 'var(--brand-soft)' : '#fff'}">
+                  <div style="display:flex;justify-content:space-between"><span class="pill pill-gray">${SPACE_LABELS[a.space]}</span>${a.isRequired ? `<span class="pill ${a.acknowledgedByMe ? 'pill-good' : 'pill-bad'}">${a.acknowledgedByMe ? 'Ознакомлен' : 'Обязательно'}</span>` : ''}</div>
+                  <div style="font-weight:700;margin-top:8px">${esc(a.title)}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="col-8">
+              ${active ? `
+                <article class="card" style="padding:26px">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:14px">
+                    <div><span class="pill pill-blue">${SPACE_LABELS[active.space]}</span><h2 style="margin:8px 0 2px;font-size:21px">${esc(active.title)}</h2><div style="font-size:12px;color:var(--subtle)">Обновлено ${esc(active.updatedAt)} · ${esc(active.author)}</div></div>
+                    <span class="pill pill-gray">Ознакомились: ${active.ackedUsers.length}</span>
+                  </div>
+                  <div style="margin-top:16px;white-space:pre-line;line-height:1.7">${esc(active.content)}</div>
+                  ${linked ? `<div style="margin-top:18px;background:var(--brand-soft);border-radius:15px;padding:14px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;font-weight:700;color:var(--brand)">ТЕСТ ПО СТАТЬЕ</div><b>${esc(linked.title)}</b></div><button class="btn btn-primary btn-sm" onclick="openRunTest('${linked.id}')">Пройти тест →</button></div>` : ''}
+                  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+                    ${active.acknowledgedByMe ? `<span class="pill pill-good" style="padding:7px 14px">✓ Вы ознакомились</span>` : `<button class="btn btn-primary" onclick="ackArticle('${active.id}')">✓ Я ознакомился со статьёй</button>`}
+                  </div>
+                </article>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function ackArticle(id) {
+      const a = state.articles.find((x) => x.id === id);
+      if (a) { a.acknowledgedByMe = true; a.ackedUsers.unshift('Иван Ярыгин'); showToast('Ознакомление зафиксировано!'); }
+      render();
+    }
+
+    function openRunTest(id) { state.view = 'tests'; state.runningTestId = id; state.testAnswers = {}; state.testResult = null; render(); }
+
+    function renderTests() {
+      if (state.runningTestId) {
+        const t = state.tests.find((x) => x.id === state.runningTestId);
+        return `
+          <div style="max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+            <button class="btn btn-ghost btn-sm" style="align-self:flex-start" onclick="state.runningTestId=null;render()">← Ко всем тестам</button>
+            <div class="card" style="padding:26px">
+              <h1 style="margin:0;font-size:21px">${esc(t.title)}</h1>
+              ${state.testResult ? `<div style="margin-top:14px;padding:14px;border-radius:14px;background:${state.testResult.passed ? 'var(--good-soft)' : 'var(--bad-soft)'};color:${state.testResult.passed ? 'var(--good)' : 'var(--bad)'};font-weight:700">${state.testResult.passed ? '✓ Тест сдан' : '✕ Тест не сдан'}: ${state.testResult.score}%</div>` : ''}
+              <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
+                ${t.questions.map((q, i) => `
+                  <div style="border:1px solid var(--line);border-radius:15px;padding:14px">
+                    <b>${i + 1}. ${esc(q.text)}</b>
+                    <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">
+                      ${q.options.map((o) => {
+                        const picked = (state.testAnswers[q.id] || []).includes(o.id);
+                        return `<label style="display:flex;gap:8px;align-items:center;padding:9px 11px;border-radius:10px;border:1px solid ${picked ? 'var(--brand)' : 'var(--line)'};background:${picked ? 'var(--brand-soft)' : '#fff'};cursor:pointer"><input type="${q.type === 'SINGLE' ? 'radio' : 'checkbox'}" name="q_${q.id}" ${picked ? 'checked' : ''} onchange="toggleTestOpt('${q.id}','${o.id}','${q.type}')" /><span>${esc(o.text)}</span></label>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="margin-top:18px;display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="submitRunningTest()">Завершить тест</button></div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-good">Этап 1</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Тесты и конструктор</h1></div>
+            ${can('tests.manage') ? `<button class="btn btn-primary" onclick="state.modal={type:'testBuilder'};render()">+ Создать тест</button>` : ''}
+          </div>
+          <div class="grid-2">
+            ${state.tests.map((t) => `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between"><span class="pill pill-gray">${t.questions.length} вопр. · от ${t.passingScore}%</span>${t.myLastAttempt ? `<span class="pill ${t.myLastAttempt.passed ? 'pill-good' : 'pill-bad'}">${t.myLastAttempt.score}%</span>` : ''}</div>
+                <h2 style="margin:10px 0 4px;font-size:16px">${esc(t.title)}</h2>
+                <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">${esc(t.description)}</p>
+                <button class="btn btn-primary btn-sm" onclick="openRunTest('${t.id}')">Пройти тест →</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTestOpt(qId, optId, type) {
+      if (type === 'SINGLE') state.testAnswers[qId] = [optId];
+      else { const c = state.testAnswers[qId] || []; state.testAnswers[qId] = c.includes(optId) ? c.filter((x) => x !== optId) : [...c, optId]; }
+      render();
+    }
+
+    function submitRunningTest() {
+      const t = state.tests.find((x) => x.id === state.runningTestId);
+      let ok = 0;
+      t.questions.forEach((q) => {
+        const r = q.options.filter((o) => o.isCorrect).map((o) => o.id).sort();
+        const p = (state.testAnswers[q.id] || []).slice().sort();
+        if (r.length === p.length && r.every((v, i) => v === p[i])) ok++;
+      });
+      const score = Math.round((ok / t.questions.length) * 100);
+      const passed = score >= t.passingScore;
+      state.testResult = { score, passed };
+      t.myLastAttempt = { score, passed };
+      render();
+    }
+
+    /* ===== ЭТАП 2: Ипотечный калькулятор, Акции, Шахматка, Реестр платежей ===== */
+
+    function renderMortgage() {
+      const c = calcMortgage();
+      return `
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div>
+            <span class="pill pill-blue">Этап 2 · Инструменты продаж</span>
+            <h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Ипотечный калькулятор</h1>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Быстрый расчёт платежа для клиента прямо во время звонка или встречи (ответственная: Светлана).</p>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn ${state.mortProgram === 'family' ? 'active' : ''}" onclick="setMortProgram('family')">Семейная 6%</button>
+            <button class="tab-btn ${state.mortProgram === 'it' ? 'active' : ''}" onclick="setMortProgram('it')">IT-ипотека 6%</button>
+            <button class="tab-btn ${state.mortProgram === 'market' ? 'active' : ''}" onclick="setMortProgram('market')">Стандартная 21,5%</button>
+            <button class="tab-btn ${state.mortProgram === 'installment' ? 'active' : ''}" onclick="setMortProgram('installment')">Рассрочка 0%</button>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-7 card" style="display:flex;flex-direction:column;gap:16px">
+              <div>
+                <div style="display:flex;justify-content:space-between"><label class="field-lbl">Стоимость квартиры</label><b class="tabular">${rub(state.mortPrice)}</b></div>
+                <input type="range" min="2500000" max="20000000" step="100000" value="${state.mortPrice}" oninput="state.mortPrice=Number(this.value);render()" style="width:100%;accent-color:var(--brand)" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between"><label class="field-lbl">Первоначальный взнос (${state.mortDownPct}%)</label><b class="tabular">${rub(c.down)}</b></div>
+                <input type="range" min="15" max="80" step="0.5" value="${state.mortDownPct}" oninput="state.mortDownPct=Number(this.value);render()" style="width:100%;accent-color:var(--brand)" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-lbl">Ставка, % годовых</label>
+                  <input type="number" step="0.1" min="0" max="35" class="input tabular" value="${state.mortRate}" oninput="state.mortRate=Number(this.value);render()" />
+                </div>
+                <div>
+                  <label class="field-lbl">Срок, лет</label>
+                  <input type="number" min="1" max="30" class="input tabular" value="${state.mortYears}" oninput="state.mortYears=Number(this.value);render()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-5 card" style="background:linear-gradient(155deg,#0B63F2,#0849B8);color:#fff;border:0;display:flex;flex-direction:column;justify-content:space-between;gap:18px">
+              <div>
+                <div style="font-size:12px;opacity:.8">Ежемесячный платёж</div>
+                <div class="tabular" style="font-size:36px;font-weight:800;letter-spacing:-.02em;margin-top:4px">${rub(c.payment)}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.2);padding-top:14px;font-size:13px">
+                <div style="display:flex;justify-content:space-between"><span style="opacity:.8">Сумма кредита</span><b class="tabular">${rub(c.loan)}</b></div>
+                <div style="display:flex;justify-content:space-between"><span style="opacity:.8">Первоначальный взнос</span><b class="tabular">${rub(c.down)}</b></div>
+                <div style="display:flex;justify-content:space-between"><span style="opacity:.8">Переплата за ${state.mortYears} лет</span><b class="tabular">${rub(c.overpay)}</b></div>
+              </div>
+              <button class="btn btn-white" onclick="showToast('Расчёт скопирован для отправки клиенту в WhatsApp/Telegram!')">📋 Скопировать расчёт клиенту</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPromos() {
+      const zhks = ['ALL', ...Array.from(new Set(state.promos.map((p) => p.zhk)))];
+      const list = state.promos.filter((p) => state.promoFilter === 'ALL' || p.zhk === state.promoFilter);
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-blue">Этап 2 · Инструменты продаж</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Акции и спецпредложения</h1></div>
+            <button class="btn btn-primary" onclick="state.modal={type:'promo'};render()">+ Добавить акцию</button>
+          </div>
+          <div class="tabs">${zhks.map((z) => `<button class="tab-btn ${state.promoFilter === z ? 'active' : ''}" onclick="state.promoFilter='${z}';render()">${z === 'ALL' ? 'Все ЖК' : esc(z)}</button>`).join('')}</div>
+          <div class="grid-3">
+            ${list.map((p) => `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+                <div>
+                  <div style="display:flex;justify-content:space-between;gap:6px"><span class="pill pill-blue">${esc(p.zhk)}</span><span class="pill pill-bad">${esc(p.tag)}</span></div>
+                  <h2 style="margin:12px 0 6px;font-size:16px">${esc(p.title)}</h2>
+                  <p style="margin:0;font-size:13px;color:var(--muted)">${esc(p.terms)}</p>
+                </div>
+                <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;font-size:12px;color:var(--subtle)">
+                  <span>До ${esc(p.validUntil)}</span>
+                  <span>${esc(p.owner)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChess() {
+      const zhks = ['ЖК «Герои поколений»', 'ЖК «Новый»'];
+      const apts = state.chessApts.filter((a) => a.zhk === state.chessZhk && (state.chessStatus === 'ALL' || a.status === state.chessStatus) && (state.chessRooms === 'ALL' || a.rooms === state.chessRooms));
+      const floors = Array.from(new Set(apts.map((a) => a.floor))).sort((a, b) => b - a);
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div><span class="pill pill-blue">Этап 2 · Инструменты продаж</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Шахматка объектов</h1><p style="margin:4px 0 0;color:var(--muted);font-size:13px">Кликабельная матрица квартир по этажам со статусами и быстрой бронью.</p></div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div class="tabs">${zhks.map((z) => `<button class="tab-btn ${state.chessZhk === z ? 'active' : ''}" onclick="state.chessZhk='${z}';render()">${esc(z)}</button>`).join('')}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="input" style="width:160px" onchange="state.chessStatus=this.value;render()">
+                <option value="ALL" ${state.chessStatus === 'ALL' ? 'selected' : ''}>Все статусы</option>
+                <option value="free" ${state.chessStatus === 'free' ? 'selected' : ''}>Свободно</option>
+                <option value="booked" ${state.chessStatus === 'booked' ? 'selected' : ''}>Бронь</option>
+                <option value="sold" ${state.chessStatus === 'sold' ? 'selected' : ''}>Продано</option>
+              </select>
+              <select class="input" style="width:150px" onchange="state.chessRooms=this.value;render()">
+                <option value="ALL" ${state.chessRooms === 'ALL' ? 'selected' : ''}>Все комнаты</option>
+                <option value="Ст" ${state.chessRooms === 'Ст' ? 'selected' : ''}>Студия</option>
+                <option value="1к" ${state.chessRooms === '1к' ? 'selected' : ''}>1-комн.</option>
+                <option value="2к" ${state.chessRooms === '2к' ? 'selected' : ''}>2-комн.</option>
+                <option value="3к" ${state.chessRooms === '3к' ? 'selected' : ''}>3-комн.</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:12px">
+              <span class="pill pill-good">● Свободно</span>
+              <span class="pill pill-warn">● Бронь</span>
+              <span class="pill pill-gray">● Продано</span>
+            </div>
+            ${floors.map((fl) => `
+              <div class="chess-row">
+                <div class="chess-floor">${fl} этаж</div>
+                <div class="chess-cells">
+                  ${apts.filter((a) => a.floor === fl).map((a) => `
+                    <button class="apt ${a.status}" onclick="state.modal={type:'apt',id:'${a.id}'};render()">
+                      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>№${a.num} · ${a.rooms}</span><span>${a.area} м²</span></div>
+                      <div class="tabular" style="font-size:12px;margin-top:4px;font-weight:600">${(a.price / 1e6).toFixed(2)} млн ₽</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPayments() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-good">Этап 2 · Готов как отдельный сервис</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Реестр платежей А-Бутик</h1><p style="margin:4px 0 0;color:var(--muted);font-size:13px">Двухступенчатое согласование (Ксения → Игорь → Бухгалтерия), сводка и экспорт. Репозиторий: ivaniarygin/abutik-payment-registry.</p></div>
+            <button class="btn btn-primary" onclick="showToast('Переход в отдельный сервис pay.a-butik-portal.ru')">Открыть полный сервис ↗</button>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table>
+              <thead><tr><th>Дата оплаты</th><th>Получатель</th><th>Канал</th><th>ЖК</th><th>Согласует</th><th style="text-align:right">Сумма</th><th>Статус</th></tr></thead>
+              <tbody>
+                ${state.demoPayments.map((p) => `
+                  <tr>
+                    <td>${p.date}</td>
+                    <td><b>${esc(p.vendor)}</b></td>
+                    <td>${esc(p.channel)}</td>
+                    <td>${esc(p.zhk)}</td>
+                    <td style="font-size:12px;color:var(--brand);font-weight:600">${esc(p.route)}</td>
+                    <td style="text-align:right;font-weight:700" class="tabular">${p.amount}</td>
+                    <td><span class="pill ${p.status === 'Оплачен' ? 'pill-good' : p.status === 'На оплату' ? 'pill-blue' : 'pill-warn'}">${p.status}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===== ЭТАП 3: Объекты и ключи, CRM вторички, Расчёт зарплат ===== */
+
+    function renderKeys() {
+      const stages = ['Осмотр назначен', 'Устранение замечаний', 'Ключи выданы'];
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div><span class="pill pill-blue">Этап 3 · Объекты и CRM</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Объекты и передача ключей</h1><p style="margin:4px 0 0;color:var(--muted);font-size:13px">График приёмок квартир, фиксация замечаний и выдача ключей (Таратанов, Ярыгин).</p></div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table>
+              <thead><tr><th>Объект / Квартира</th><th>Клиент</th><th>Дата осмотра</th><th>Замечания</th><th>Этап</th><th>Ответственный</th><th style="text-align:right">Действие</th></tr></thead>
+              <tbody>
+                ${state.handovers.map((h) => `
+                  <tr>
+                    <td><b>${esc(h.zhk)}</b><div style="font-size:12px;color:var(--muted)">${esc(h.apt)}</div></td>
+                    <td>${esc(h.client)}</td>
+                    <td class="tabular" style="font-size:12px">${esc(h.date)}</td>
+                    <td><span class="pill ${h.issues ? 'pill-bad' : 'pill-good'}">${h.issues ? h.issues + ' замечания' : 'Нет'}</span></td>
+                    <td><span class="pill ${h.stage === 'Ключи выданы' ? 'pill-good' : h.stage === 'Устранение замечаний' ? 'pill-warn' : 'pill-blue'}">${esc(h.stage)}</span></td>
+                    <td style="font-size:12px;color:var(--muted)">${esc(h.resp)}</td>
+                    <td style="text-align:right">
+                      ${h.stage !== 'Ключи выданы' ? `<button class="btn btn-soft btn-sm" onclick="advanceHandover('${h.id}')">Следующий этап →</button>` : `<span style="font-size:12px;color:var(--good);font-weight:600">Завершено</span>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceHandover(id) {
+      const h = state.handovers.find((x) => x.id === id);
+      if (!h) return;
+      if (h.stage === 'Осмотр назначен') h.stage = 'Устранение замечаний';
+      else { h.stage = 'Ключи выданы'; h.issues = 0; }
+      showToast('Статус передачи ключей обновлён: ' + h.stage);
+      render();
+    }
+
+    function renderCrm2() {
+      const cols = [
+        { k: 'new', t: 'Новые заявки' },
+        { k: 'show', t: 'Показ объекта' },
+        { k: 'book', t: 'Бронь / Задаток' },
+        { k: 'won', t: 'Сделка закрыта' },
+      ];
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-blue">Этап 3 · Объекты и CRM</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">CRM вторичного рынка</h1></div>
+            <button class="btn btn-primary" onclick="state.crmDeals.unshift({id:'cd'+Date.now(),stage:'new',client:'Новый клиент',obj:'2к, Центр',budget:'5,9 млн ₽',manager:'Соколова М.'});showToast('Сделка добавлена в воронку');render()">+ Новая сделка</button>
+          </div>
+          <div class="kanban">
+            ${cols.map((c, ci) => {
+              const items = state.crmDeals.filter((d) => d.stage === c.k);
+              return `
+                <div class="kb-col">
+                  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">${c.t}</b><span class="pill pill-gray">${items.length}</span></div>
+                  ${items.map((d) => `
+                    <div class="kb-item">
+                      <div style="font-weight:700;font-size:13px">${esc(d.client)}</div>
+                      <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(d.obj)}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+                        <span class="pill pill-blue">${esc(d.budget)}</span>
+                        ${ci < cols.length - 1 ? `<button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px" onclick="moveDeal('${d.id}','${cols[ci + 1].k}')">→</button>` : `<span style="color:var(--good);font-size:12px;font-weight:700">✓</span>`}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function moveDeal(id, stage) {
+      const d = state.crmDeals.find((x) => x.id === id);
+      if (d) { d.stage = stage; showToast('Сделка перемещена по воронке'); render(); }
+    }
+
+    function renderSalary() {
+      const total = state.salaries.reduce((s, x) => s + x.base + x.bonus, 0);
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-blue">Этап 3 · Объекты и CRM</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Расчёт зарплат (РОП и ОП)</h1><p style="margin:4px 0 0;color:var(--muted);font-size:13px">Автоматический расчёт премии по выполнению плана из рейтинга менеджеров (Таратанов).</p></div>
+            <button class="btn btn-primary" onclick="showToast('Ведомость выгружена в XLSX для бухгалтерии')">Выгрузить ведомость XLSX</button>
+          </div>
+          <div class="grid-3">
+            <div class="card"><div class="kpi-lbl">Период расчёта</div><div class="kpi-val" style="font-size:20px">${state.salaryMonth}</div></div>
+            <div class="card"><div class="kpi-lbl">Выполнение плана ОП</div><div class="kpi-val tabular" style="color:var(--good)">105%</div></div>
+            <div class="card"><div class="kpi-lbl">Итого к начислению</div><div class="kpi-val tabular">${rub(total)}</div></div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table>
+              <thead><tr><th>Сотрудник</th><th>Сделки</th><th>Выручка</th><th>План</th><th style="text-align:right">Оклад</th><th style="text-align:right">Премия</th><th style="text-align:right">Итого</th></tr></thead>
+              <tbody>
+                ${state.salaries.map((s) => `
+                  <tr>
+                    <td><b>${esc(s.name)}</b><div style="font-size:11px;color:var(--muted)">${esc(s.role)}</div></td>
+                    <td class="tabular">${s.deals}</td>
+                    <td class="tabular">${s.rev} млн ₽</td>
+                    <td><span class="pill ${s.planPct >= 100 ? 'pill-good' : 'pill-warn'}">${s.planPct}%</span></td>
+                    <td style="text-align:right" class="tabular">${rub(s.base)}</td>
+                    <td style="text-align:right" class="tabular">${rub(s.bonus)}</td>
+                    <td style="text-align:right;font-weight:800" class="tabular">${rub(s.base + s.bonus)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===== ЭТАП 4: Автоотчётность + Классифайды, Таск-трекер, Боты + Веер ===== */
+
+    function renderAuto() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div><span class="pill pill-blue">Этап 4 · Автоматизация</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Автоотчётность и Классифайды</h1><p style="margin:4px 0 0;color:var(--muted);font-size:13px">Единая сводка MacroCRM + CallTouch + XML-фиды классифайдов (Ларина).</p></div>
+          <div class="tabs">
+            <button class="tab-btn ${state.autoTab === 'report' ? 'active' : ''}" onclick="state.autoTab='report';render()">Ежемесячный отчёт</button>
+            <button class="tab-btn ${state.autoTab === 'classifieds' ? 'active' : ''}" onclick="state.autoTab='classifieds';render()">Блок классифайдов (4)</button>
+          </div>
+          ${state.autoTab === 'report' ? `
+            <div class="grid-4">
+              <div class="card"><div class="kpi-lbl">Обращений (CallTouch)</div><div class="kpi-val tabular">412</div><div class="kpi-lbl" style="color:var(--good)">+14% к ноябрю</div></div>
+              <div class="card"><div class="kpi-lbl">Целевых заявок (MacroCRM)</div><div class="kpi-val tabular">268</div><div class="kpi-lbl">Конверсия 65%</div></div>
+              <div class="card"><div class="kpi-lbl">Сделок за месяц</div><div class="kpi-val tabular">29</div><div class="kpi-lbl">Кладовки: 6 шт.</div></div>
+              <div class="card"><div class="kpi-lbl">Средняя стоимость лида</div><div class="kpi-val tabular">1 680 ₽</div><div class="kpi-lbl" style="color:var(--good)">-8% к плану</div></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 14px;font-size:15px">Эффективность каналов маркетинга</h3>
+              ${[['Яндекс Директ', 78, '142 лида · 1 540 ₽'], ['Авито Недвижимость', 62, '84 лида · 1 420 ₽'], ['Циан', 44, '51 лид · 1 890 ₽'], ['Домклик', 34, '39 лидов · 1 650 ₽']].map((c) => `
+                <div style="margin-bottom:12px">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${c[0]}</b><span style="color:var(--muted)">${c[2]}</span></div>
+                  <div class="bar-bg"><div class="bar-fill" style="width:${c[1]}%"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="card" style="padding:0;overflow:hidden">
+              <table>
+                <thead><tr><th>Площадка</th><th>Фид</th><th>Синхронизация</th><th>Лиды (мес)</th><th>CPL</th><th>Статус</th></tr></thead>
+                <tbody>
+                  ${state.classifieds.map((cl) => `
+                    <tr>
+                      <td><b>${cl.name}</b></td>
+                      <td style="font-size:12px;color:var(--muted)">${cl.feed}</td>
+                      <td style="font-size:12px;color:var(--muted)">${cl.sync}</td>
+                      <td class="tabular" style="font-weight:700">${cl.leads}</td>
+                      <td class="tabular">${cl.cpl}</td>
+                      <td><span class="pill ${cl.status === 'Активен' ? 'pill-good' : 'pill-warn'}">${cl.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      const cols = [
+        { k: 'todo', t: 'К выполнению' },
+        { k: 'work', t: 'В работе' },
+        { k: 'review', t: 'На проверке' },
+        { k: 'done', t: 'Готово' },
+      ];
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-blue">Этап 4 · Автоматизация</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Таск-трекер команды</h1></div>
+            <button class="btn btn-primary" onclick="state.tasks.unshift({id:'tk'+Date.now(),status:'todo',title:'Новая задача по порталу',assignee:'Иван Ярыгин',due:'28.12',prio:'Обычный'});showToast('Задача добавлена');render()">+ Новая задача</button>
+          </div>
+          <div class="kanban">
+            ${cols.map((c, ci) => {
+              const items = state.tasks.filter((t) => t.status === c.k);
+              return `
+                <div class="kb-col">
+                  <div style="display:flex;justify-content:space-between"><b style="font-size:13px">${c.t}</b><span class="pill pill-gray">${items.length}</span></div>
+                  ${items.map((t) => `
+                    <div class="kb-item">
+                      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="pill ${t.prio === 'Высокий' ? 'pill-bad' : 'pill-gray'}">${t.prio}</span><span style="font-size:11px;color:var(--subtle)">до ${t.due}</span></div>
+                      <div style="font-size:13px;font-weight:600">${esc(t.title)}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted)">
+                        <span>${esc(t.assignee)}</span>
+                        ${ci < cols.length - 1 ? `<button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px" onclick="moveTask('${t.id}','${cols[ci + 1].k}')">→</button>` : `<span style="color:var(--good);font-weight:700">✓</span>`}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function moveTask(id, st) {
+      const t = state.tasks.find((x) => x.id === id);
+      if (t) { t.status = st; render(); }
+    }
+
+    function renderBots() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div><span class="pill pill-blue">Этап 4 · Автоматизация</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Боты MAX/Telegram и Веерное распределение</h1></div>
+          <div class="tabs">
+            <button class="tab-btn ${state.botsTab === 'bots' ? 'active' : ''}" onclick="state.botsTab='bots';render()">Боты MAX и Telegram</button>
+            <button class="tab-btn ${state.botsTab === 'fan' ? 'active' : ''}" onclick="state.botsTab='fan';render()">Веерное распределение заявок</button>
+          </div>
+          ${state.botsTab === 'bots' ? `
+            <div class="grid-2">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px">Telegram-бот А-Бутик</h2><span class="pill ${state.botTgOn ? 'pill-good' : 'pill-gray'}">${state.botTgOn ? 'Подключён' : 'Отключён'}</span></div>
+                <p style="font-size:13px;color:var(--muted);margin:10px 0 16px">Мгновенные уведомления о новых заявках, согласовании счетов, срочных новостях и дедлайнах задач.</p>
+                <button class="btn ${state.botTgOn ? 'btn-ghost' : 'btn-primary'}" onclick="state.botTgOn=!state.botTgOn;showToast('Статус Telegram-бота обновлён');render()">${state.botTgOn ? 'Отключить уведомления' : 'Подключить Telegram'}</button>
+              </div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px">Бот в мессенджере MAX</h2><span class="pill ${state.botMaxOn ? 'pill-good' : 'pill-gray'}">${state.botMaxOn ? 'Подключён' : 'Отключён'}</span></div>
+                <p style="font-size:13px;color:var(--muted);margin:10px 0 16px">Дублирование корпоративных новостей, напоминаний о тестах и уведомлений по передаче ключей.</p>
+                <button class="btn ${state.botMaxOn ? 'btn-ghost' : 'btn-primary'}" onclick="state.botMaxOn=!state.botMaxOn;showToast('Статус MAX-бота обновлён');render()">${state.botMaxOn ? 'Отключить уведомления' : 'Подключить MAX'}</button>
+              </div>
+            </div>
+          ` : `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+                <div><h2 style="margin:0;font-size:17px">Очередь распределения входящих заявок</h2><div style="font-size:12px;color:var(--muted)">Если менеджер не берёт заявку 3 минуты — веер передаёт её следующему по весу конверсии.</div></div>
+                <select class="input" style="width:220px" onchange="state.fanMode=this.value;render()">
+                  <option value="conversion" ${state.fanMode === 'conversion' ? 'selected' : ''}>По доле конверсии (рейтинг)</option>
+                  <option value="roundrobin" ${state.fanMode === 'roundrobin' ? 'selected' : ''}>Поровну по очереди</option>
+                </select>
+              </div>
+              <table>
+                <thead><tr><th>Менеджер</th><th>Конверсия</th><th>Доля лидов</th><th>Получено сегодня</th><th>В смене</th></tr></thead>
+                <tbody>
+                  ${state.fanManagers.map((m, i) => `
+                    <tr>
+                      <td><b>${esc(m.name)}</b></td>
+                      <td class="tabular">${m.conv}</td>
+                      <td class="tabular"><b>${m.weight}%</b></td>
+                      <td class="tabular">${m.today}</td>
+                      <td><input type="checkbox" ${m.active ? 'checked' : ''} onchange="state.fanManagers[${i}].active=this.checked;render()" style="width:16px;height:16px;accent-color:var(--brand)" /></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* ===== ЭТАП 5: AI-агенты и Почтовый сервис ===== */
+
+    function renderAi() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div><span class="pill pill-blue">Этап 5 · AI и доработки</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">AI-агенты и Почтовый сервис</h1></div>
+          <div class="tabs">
+            <button class="tab-btn ${state.aiTab === 'agents' ? 'active' : ''}" onclick="state.aiTab='agents';render()">AI-агенты А-Бутик</button>
+            <button class="tab-btn ${state.aiTab === 'mail' ? 'active' : ''}" onclick="state.aiTab='mail';render()">Корпоративная почта</button>
+          </div>
+          ${state.aiTab === 'agents' ? `
+            <div class="grid-12">
+              <div class="col-5" style="display:flex;flex-direction:column;gap:12px">
+                <div class="card"><span class="pill pill-good">Активен</span><h3 style="margin:8px 0 4px">AI-помощник по Базе знаний</h3><p style="margin:0;font-size:12px;color:var(--muted)">Отвечает менеджерам по ЖК, ипотеке и регламентам за 3 секунды.</p></div>
+                <div class="card"><span class="pill pill-blue">Пилот</span><h3 style="margin:8px 0 4px">AI-квалификатор заявок 24/7</h3><p style="margin:0;font-size:12px;color:var(--muted)">Первичный диалог в ночное время и запись на встречу в MacroCRM.</p></div>
+                <div class="card"><span class="pill pill-gray">В плане</span><h3 style="margin:8px 0 4px">AI-контроль качества звонков</h3><p style="margin:0;font-size:12px;color:var(--muted)">Автоматическая оценка звонков по чек-листу РОП.</p></div>
+              </div>
+              <div class="col-7 card" style="display:flex;flex-direction:column;justify-content:space-between;min-height:340px">
+                <div>
+                  <h3 style="margin:0 0 12px;font-size:15px">Демо-чат с AI-помощником А-Бутик</h3>
+                  <div style="display:flex;flex-direction:column;gap:10px;max-height:220px;overflow-y:auto">
+                    ${state.aiMessages.map((m) => `
+                      <div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:85%;padding:10px 14px;border-radius:14px;font-size:13px;background:${m.role === 'user' ? 'var(--brand)' : 'var(--bg)'};color:${m.role === 'user' ? '#fff' : 'var(--ink)'}">
+                        ${esc(m.text)}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <form onsubmit="event.preventDefault();sendAiMsg()" style="display:flex;gap:8px;margin-top:14px">
+                  <input class="input" value="${esc(state.aiPrompt)}" oninput="state.aiPrompt=this.value" placeholder="Спросите про ипотеку, акции или регламент..." />
+                  <button class="btn btn-primary" type="submit">Отправить</button>
+                </form>
+              </div>
+            </div>
+          ` : `
+            <div class="card">
+              <h2 style="margin:0 0 12px;font-size:17px">Почтовый сервис портала (@a-butik-portal.ru)</h2>
+              <div class="grid-3">
+                <div style="background:var(--bg);padding:14px;border-radius:14px"><b>Коды первого входа</b><div style="font-size:12px;color:var(--muted);margin-top:4px">Автоматическая отправка 6-значных OTP-кодов новым сотрудникам.</div></div>
+                <div style="background:var(--bg);padding:14px;border-radius:14px"><b>Дайджест новостей</b><div style="font-size:12px;color:var(--muted);margin-top:4px">Еженедельная сводка акций и обновлений Базы знаний.</div></div>
+                <div style="background:var(--bg);padding:14px;border-radius:14px"><b>Уведомления платежей</b><div style="font-size:12px;color:var(--muted);margin-top:4px">Письма о счетах на согласовании и оплате.</div></div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function sendAiMsg() {
+      const q = state.aiPrompt.trim();
+      if (!q) return;
+      state.aiMessages.push({ role: 'user', text: q });
+      let reply = 'Нашёл в Базе знаний: по ЖК «Герои поколений» до 31.12 действует скидка 5% на 2к и 3к квартиры и семейная ипотека 6%. Время первого звонка по регламенту — до 10 минут.';
+      if (/ипотек/i.test(q)) reply = 'Доступны Семейная ипотека 6% (ПВ от 20,1%), IT-ипотека 6% и рассрочка 0% на 12 мес. Можно сразу рассчитать платёж в разделе «Ипотечный калькулятор».';
+      state.aiMessages.push({ role: 'ai', text: reply });
+      state.aiPrompt = '';
+      render();
+    }
+
+    function renderAdmin() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+            <div><span class="pill pill-good">Этап 1</span><h1 style="margin:6px 0 0;font-size:26px;font-weight:800">Сотрудники и роли</h1></div>
+            <button class="btn btn-primary" onclick="state.modal={type:'user'};render()">+ Добавить сотрудника</button>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn ${state.adminTab === 'users' ? 'active' : ''}" onclick="state.adminTab='users';render()">Сотрудники (${state.users.length})</button>
+            <button class="tab-btn ${state.adminTab === 'roles' ? 'active' : ''}" onclick="state.adminTab='roles';render()">Матрица прав</button>
+          </div>
+          ${state.adminTab === 'users' ? `
+            <div class="card" style="padding:0;overflow:hidden">
+              <table>
+                <thead><tr><th>Сотрудник</th><th>Отдел</th><th>Роль</th><th>Статус</th><th style="text-align:right">Код входа</th></tr></thead>
+                <tbody>
+                  ${state.users.map((u) => {
+                    const d = state.departments.find((x) => x.id === u.deptId);
+                    return `<tr><td><b>${esc(u.fullName)}</b><div style="font-size:11px;color:var(--muted)">${esc(u.email)}</div></td><td style="font-size:12px;color:var(--muted)">${esc(d ? d.name : '—')}</td><td><span class="pill pill-blue">${esc(u.role)}</span></td><td><span class="pill ${u.status === 'ACTIVE' ? 'pill-good' : 'pill-blue'}">${u.status === 'ACTIVE' ? 'Активен' : 'Ждёт первый вход'}</span></td><td style="text-align:right"><button class="btn btn-ghost btn-sm" onclick="showToast('Код первого входа отправлен на ${esc(u.email)}')">Отправить код</button></td></tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="card" style="padding:0;overflow-x:auto">
+              <table>
+                <thead><tr><th>Право доступа</th><th style="text-align:center">Админ</th><th style="text-align:center">Ген. дир</th><th style="text-align:center">РОП</th><th style="text-align:center">Методолог</th><th style="text-align:center">Маркетолог</th><th style="text-align:center">Сотрудник</th></tr></thead>
+                <tbody>
+                  ${state.roleMatrix.map((r, ri) => `
+                    <tr><td style="font-weight:500">${esc(r.label)}</td>${['admin', 'ceo', 'rop', 'methodist', 'marketer', 'employee'].map((rk) => `<td style="text-align:center"><input type="checkbox" ${r[rk] ? 'checked' : ''} ${rk === 'admin' ? 'disabled' : ''} onchange="state.roleMatrix[${ri}]['${rk}']=this.checked;render()" style="width:16px;height:16px;accent-color:var(--brand)" /></td>`).join('')}</tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderLogin() {
+      const s = state.loginStep;
+      return `
+        <div class="login-grid">
+          <div class="login-hero">
+            <div style="display:flex;align-items:center;gap:14px"><img src="${LOGO}" alt="А-Бутик" style="width:52px;height:52px;border-radius:50%;background:#fff;padding:4px" /><div><div style="font-size:20px;font-weight:800">А-Бутик Недвижимости</div><div style="font-size:13px;opacity:.82">Корпоративный портал сотрудников</div></div></div>
+            <div style="max-width:500px"><h1 style="font-size:42px;line-height:1.1;margin:0;font-weight:800">Вход по почте и паролю</h1><p style="margin-top:14px;font-size:15px;opacity:.88">При первом входе сотрудник получает 6-значный код на корпоративную почту и задаёт постоянный пароль.</p></div>
+            <div style="font-size:12px;opacity:.72">a-butik-portal.ru</div>
+          </div>
+          <div class="login-side">
+            <div class="login-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span class="pill pill-blue">Экран входа</span><button class="btn btn-ghost btn-sm" onclick="state.screen='portal';render()">← В портал</button></div>
+              ${s === 'email' ? `
+                <h2 style="margin:0 0 12px;font-size:22px">Вход в портал</h2>
+                <label class="field-lbl">Корпоративная почта</label>
+                <input class="input" value="${esc(state.loginEmail)}" oninput="state.loginEmail=this.value" />
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn btn-soft btn-sm" onclick="state.loginEmail='new.manager@a-butik.ru';render()">Первый вход (код)</button>
+                  <button class="btn btn-ghost btn-sm" onclick="state.loginEmail='i.yarygin@a-butik.ru';render()">Активный (пароль)</button>
+                </div>
+                <button class="btn btn-primary" style="width:100%;height:42px;margin-top:16px" onclick="handleLoginCheck()">Продолжить →</button>
+              ` : s === 'activate' ? `
+                <span class="pill pill-blue">Первый вход</span>
+                <h2 style="margin:8px 0 4px;font-size:20px">Код из письма + пароль</h2>
+                <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">Код отправлен на <b>${esc(state.loginEmail)}</b> (демо: <b>123456</b>)</p>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <input class="input" maxlength="6" style="text-align:center;font-weight:800;letter-spacing:.35em" value="${esc(state.loginCode)}" oninput="state.loginCode=this.value" placeholder="123456" />
+                  <input class="input" type="password" value="${esc(state.loginPass)}" oninput="state.loginPass=this.value" placeholder="Придумайте пароль (от 8 символов)" />
+                </div>
+                <button class="btn btn-primary" style="width:100%;height:42px;margin-top:14px" onclick="state.screen='portal';state.loginStep='email';showToast('Аккаунт активирован!');render()">Сохранить пароль и войти</button>
+              ` : `
+                <h2 style="margin:0 0 6px;font-size:20px">Введите пароль</h2>
+                <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">${esc(state.loginEmail)}</p>
+                <input class="input" type="password" placeholder="Пароль" />
+                <button class="btn btn-primary" style="width:100%;height:42px;margin-top:14px" onclick="state.screen='portal';state.loginStep='email';showToast('Вход выполнен');render()">Войти</button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleLoginCheck() {
+      const u = state.users.find((x) => x.email.toLowerCase() === state.loginEmail.trim().toLowerCase());
+      state.loginStep = u && u.status === 'INVITED' ? 'activate' : 'password';
+      state.loginCode = '123456';
+      render();
+    }
+
+    function renderModal() {
+      if (!state.modal) return '';
+      const m = state.modal;
+      if (m.type === 'apt') {
+        const a = state.chessApts.find((x) => x.id === m.id);
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render()}">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <h3 style="margin:0;font-size:18px;font-weight:800">${esc(a.zhk)} · Кв. №${a.num}</h3>
+                <button class="btn btn-ghost btn-sm" onclick="state.modal=null;render()">✕</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg);padding:14px;border-radius:14px;margin-bottom:16px;font-size:13px">
+                <div><span style="color:var(--muted)">Комнатность:</span> <b>${a.rooms}</b></div>
+                <div><span style="color:var(--muted)">Площадь:</span> <b>${a.area} м²</b></div>
+                <div><span style="color:var(--muted)">Этаж:</span> <b>${a.floor}</b></div>
+                <div><span style="color:var(--muted)">Цена:</span> <b class="tabular">${rub(a.price)}</b></div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+                <button class="btn btn-ghost" onclick="state.mortPrice=${a.price};state.modal=null;state.view='mortgage';render()">Рассчитать ипотеку</button>
+                ${a.status === 'free' ? `<button class="btn btn-primary" onclick="bookApt('${a.id}')">Поставить бронь</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === 'promo') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render()}">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Новая акция</h3><button class="btn btn-ghost btn-sm" onclick="state.modal=null;render()">✕</button></div>
+              <form onsubmit="event.preventDefault();state.promos.unshift({id:'pr'+Date.now(),zhk:this.z.value,title:this.t.value,validUntil:this.d.value,tag:'Новая',owner:'Иван Ярыгин',terms:this.tm.value});state.modal=null;showToast('Акция опубликована');render()" style="display:flex;flex-direction:column;gap:12px">
+                <div><label class="field-lbl">ЖК</label><select name="z" class="input"><option>ЖК «Герои поколений»</option><option>ЖК «Новый»</option><option>ЖК «Берег Волги»</option></select></div>
+                <div><label class="field-lbl">Название акции *</label><input name="t" required class="input" /></div>
+                <div><label class="field-lbl">Действует до</label><input name="d" value="31.01.2027" class="input" /></div>
+                <div><label class="field-lbl">Условия *</label><textarea name="tm" required rows="3" class="textarea"></textarea></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-ghost" onclick="state.modal=null;render()">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === 'news') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render()}">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Новая новость</h3><button class="btn btn-ghost btn-sm" onclick="state.modal=null;render()">✕</button></div>
+              <form onsubmit="event.preventDefault();state.news.unshift({id:'n'+Date.now(),title:this.t.value,category:'Компания',urgent:this.u.checked,date:'18.12.2026',author:'Иван Ярыгин',body:this.b.value});state.modal=null;showToast('Новость опубликована');render()" style="display:flex;flex-direction:column;gap:12px">
+                <input name="t" required class="input" placeholder="Заголовок *" />
+                <textarea name="b" required rows="4" class="textarea" placeholder="Текст новости *"></textarea>
+                <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" name="u" /> Срочно</label>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-ghost" onclick="state.modal=null;render()">Отмена</button><button type="submit" class="btn btn-primary">Опубликовать</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === 'user') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render()}">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Новый сотрудник</h3><button class="btn btn-ghost btn-sm" onclick="state.modal=null;render()">✕</button></div>
+              <form onsubmit="event.preventDefault();state.users.unshift({id:'u'+Date.now(),fullName:this.fn.value,email:this.em.value,position:this.pos.value,phone:'',birthDate:'01.01',deptId:'d1',role:'Сотрудник',status:'INVITED'});state.modal=null;showToast('Сотрудник добавлен! Код первого входа отправлен.');render()" style="display:flex;flex-direction:column;gap:12px">
+                <input name="fn" required class="input" placeholder="ФИО *" />
+                <input name="em" type="email" required class="input" placeholder="Корпоративная почта *" />
+                <input name="pos" value="Менеджер по продажам" class="input" />
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-ghost" onclick="state.modal=null;render()">Отмена</button><button type="submit" class="btn btn-primary">Добавить и выслать код</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === 'dept' || m.type === 'article' || m.type === 'testBuilder') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render()}">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Добавление записи</h3><button class="btn btn-ghost btn-sm" onclick="state.modal=null;render()">✕</button></div>
+              <form onsubmit="event.preventDefault();state.modal=null;showToast('Сохранено!');render()" style="display:flex;flex-direction:column;gap:12px">
+                <input required class="input" placeholder="Название *" />
+                <textarea rows="3" class="textarea" placeholder="Описание / содержание..."></textarea>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-ghost" onclick="state.modal=null;render()">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function bookApt(id) {
+      const a = state.chessApts.find((x) => x.id === id);
+      if (a) { a.status = 'booked'; state.modal = null; showToast(`Квартира №${a.num} поставлена в бронь!`); render(); }
+    }
+
+    function navBtn(view, icon, label, badge) {
+      return `<button class="nav-btn ${state.view === view ? 'active' : ''}" onclick="state.view='${view}';state.runningTestId=null;render()"><span class="nav-left">${icon} ${label}</span>${badge ? `<span class="nav-badge">${badge}</span>` : ''}</button>`;
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (state.screen === 'login') {
+        root.innerHTML = renderLogin() + (state.toast ? `<div class="toast">${esc(state.toast)}</div>` : '');
+        return;
+      }
+
+      const views = {
+        home: renderHome, org: renderOrg, kb: renderKb, tests: renderTests, admin: renderAdmin,
+        mortgage: renderMortgage, promos: renderPromos, chess: renderChess, payments: renderPayments,
+        keys: renderKeys, crm2: renderCrm2, salary: renderSalary,
+        auto: renderAuto, tasks: renderTasks, bots: renderBots,
+        ai: renderAi,
+      };
+      const page = (views[state.view] || renderHome)();
+      const unread = state.articles.filter((a) => a.isRequired && !a.acknowledgedByMe).length;
+
+      root.innerHTML = `
+        <div class="app-shell">
+          <aside class="sidebar">
+            <div class="sb-head">
+              <img src="${LOGO}" alt="А-Бутик" class="sb-logo" />
+              <div>
+                <div style="font-size:14px;font-weight:800;line-height:1.2">А-Бутик</div>
+                <div style="font-size:11px;color:var(--muted)">Полный портал (Этапы 1–5)</div>
+              </div>
+            </div>
+
+            <nav class="sb-nav">
+              <div class="sb-grp"><span>Запуск портала</span><span class="st-tag live">Этап 1</span></div>
+              ${navBtn('home', '🏠', 'Главная')}
+              ${navBtn('org', '🏢', 'Оргструктура')}
+              ${navBtn('kb', '📘', 'База знаний', unread || '')}
+              ${navBtn('tests', '✅', 'Тесты и конструктор')}
+
+              <div class="sb-grp"><span>Инструменты продаж</span><span class="st-tag">Этап 2</span></div>
+              ${navBtn('mortgage', '🧮', 'Ипотечный калькулятор')}
+              ${navBtn('promos', '🏷', 'Акции по ЖК')}
+              ${navBtn('chess', '▦', 'Шахматка объектов')}
+              ${navBtn('payments', '💳', 'Реестр платежей')}
+
+              <div class="sb-grp"><span>Объекты и CRM</span><span class="st-tag">Этап 3</span></div>
+              ${navBtn('keys', '🔑', 'Объекты и ключи')}
+              ${navBtn('crm2', '🤝', 'CRM вторички')}
+              ${navBtn('salary', '💰', 'Расчёт зарплат')}
+
+              <div class="sb-grp"><span>Автоматизация</span><span class="st-tag">Этап 4</span></div>
+              ${navBtn('auto', '📊', 'Автоотчётность и фиды')}
+              ${navBtn('tasks', '📋', 'Таск-трекер')}
+              ${navBtn('bots', '🤖', 'Боты MAX/TG и Веер')}
+
+              <div class="sb-grp"><span>AI и сервисы</span><span class="st-tag">Этап 5</span></div>
+              ${navBtn('ai', '✨', 'AI-агенты и почта')}
+
+              <div class="sb-grp"><span>Управление</span></div>
+              ${navBtn('admin', '🛡', 'Сотрудники и роли')}
+            </nav>
+
+            <div class="sb-foot">
+              <div class="role-box">
+                <label class="role-label">Роль предпросмотра:</label>
+                <select class="role-select" onchange="state.role=this.value;render()">
+                  <option value="admin" ${state.role === 'admin' ? 'selected' : ''}>Администратор</option>
+                  <option value="rop" ${state.role === 'rop' ? 'selected' : ''}>РОП</option>
+                  <option value="employee" ${state.role === 'employee' ? 'selected' : ''}>Менеджер</option>
+                </select>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="width:100%" onclick="state.screen='login';state.loginStep='email';render()">🔑 Экран входа (код + пароль)</button>
+            </div>
+          </aside>
+
+          <main class="main-wrap">${page}</main>
+        </div>
+        ${renderModal()}
+        ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
